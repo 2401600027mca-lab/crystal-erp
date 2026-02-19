@@ -1,0 +1,4776 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CrystalERP - Smart Inventory & Business Intelligence</title>
+    <link href="https://fonts.googleapis.com/css2?family=Clash+Display:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            /* Crystal Color Palette */
+            --crystal-mint: #4ECDC4;
+            --crystal-teal: #2FB5AC;
+            --crystal-deep: #1A8A82;
+            --crystal-white: #FFFFFF;
+            --crystal-light: #F8FFFE;
+            --crystal-glass: rgba(255, 255, 255, 0.7);
+            --crystal-border: rgba(78, 205, 196, 0.2);
+            
+            /* Semantic Colors */
+            --text-primary: #1A2332;
+            --text-secondary: #6B7280;
+            --text-tertiary: #9CA3AF;
+            --success: #10B981;
+            --warning: #F59E0B;
+            --danger: #EF4444;
+            --profit: #059669;
+            --loss: #DC2626;
+            
+            /* Shadows & Effects */
+            --shadow-crystal: 0 8px 32px rgba(78, 205, 196, 0.12);
+            --shadow-deep: 0 20px 60px rgba(31, 41, 55, 0.08);
+            --shadow-hover: 0 12px 48px rgba(78, 205, 196, 0.2);
+            --blur-glass: blur(12px);
+            
+            /* Spacing */
+            --spacing-xs: 0.5rem;
+            --spacing-sm: 1rem;
+            --spacing-md: 1.5rem;
+            --spacing-lg: 2rem;
+            --spacing-xl: 3rem;
+
+            /* 60fps Spring Physics Easing Curves */
+            --spring-smooth: cubic-bezier(0.34, 1.56, 0.64, 1);
+            --spring-gentle: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            --spring-bouncy: cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+            --ease-out-back: cubic-bezier(0.34, 1.26, 0.64, 1);
+            
+            /* Timing Variables */
+            --duration-instant: 100ms;
+            --duration-fast: 200ms;
+            --duration-normal: 300ms;
+            --duration-slow: 500ms;
+        }
+
+        [data-theme="dark"] {
+            --crystal-white: #0F172A;
+            --crystal-light: #1E293B;
+            --crystal-glass: rgba(15, 23, 42, 0.7);
+            --text-primary: #F1F5F9;
+            --text-secondary: #CBD5E1;
+            --text-tertiary: #94A3B8;
+            --crystal-border: rgba(78, 205, 196, 0.3);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--crystal-light);
+            color: var(--text-primary);
+            line-height: 1.6;
+            overflow-x: hidden;
+            position: relative;
+            /* GPU acceleration & smooth scroll */
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            text-rendering: optimizeLegibility;
+        }
+
+        * {
+            /* Prevent unnecessary repaints */
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        /* Floating Crystal Shapes Background */
+        body::before {
+            content: '';
+            position: fixed;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: 
+                radial-gradient(circle at 20% 30%, rgba(78, 205, 196, 0.08) 0%, transparent 50%),
+                radial-gradient(circle at 80% 70%, rgba(47, 181, 172, 0.06) 0%, transparent 50%),
+                radial-gradient(circle at 50% 50%, rgba(78, 205, 196, 0.04) 0%, transparent 50%);
+            animation: float 30s ease-in-out infinite;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            33% { transform: translate(30px, -30px) rotate(3deg); }
+            66% { transform: translate(-20px, 20px) rotate(-3deg); }
+        }
+
+        h1, h2, h3, h4, h5, h6 {
+            font-family: 'Clash Display', sans-serif;
+            font-weight: 600;
+            letter-spacing: -0.02em;
+        }
+
+        /* Loading Screen */
+        .loading-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, var(--crystal-mint), var(--crystal-teal));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10000;
+            opacity: 1;
+            transition: opacity 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .loading-screen.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .crystal-loader {
+            width: 80px;
+            height: 80px;
+            position: relative;
+        }
+
+        .crystal-loader::before,
+        .crystal-loader::after {
+            content: '';
+            position: absolute;
+            border-radius: 50%;
+            animation: crystal-pulse 2s ease-in-out infinite;
+        }
+
+        .crystal-loader::before {
+            width: 80px;
+            height: 80px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .crystal-loader::after {
+            width: 60px;
+            height: 60px;
+            top: 10px;
+            left: 10px;
+            border: 3px solid white;
+            animation-delay: 0.5s;
+        }
+
+        @keyframes crystal-pulse {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.1); opacity: 0.7; }
+        }
+
+        /* Top Navigation */
+        .top-nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 70px;
+            background: var(--crystal-glass);
+            backdrop-filter: var(--blur-glass);
+            -webkit-backdrop-filter: var(--blur-glass);
+            border-bottom: 1px solid var(--crystal-border);
+            display: flex;
+            align-items: center;
+            padding: 0 var(--spacing-lg);
+            gap: 0.5rem;
+            z-index: 1000;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .top-nav.scrolled {
+            box-shadow: var(--shadow-crystal);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-family: 'Clash Display', sans-serif;
+            font-weight: 700;
+            font-size: 1.5rem;
+            color: var(--crystal-teal);
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--crystal-mint), var(--crystal-teal));
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.25rem;
+            box-shadow: var(--shadow-crystal);
+        }
+
+        .nav-links {
+            display: flex;
+            gap: var(--spacing-sm);
+            margin-left: auto;
+            margin-right: auto;
+            flex: 1;
+            justify-content: center;
+        }
+
+        .nav-actions {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-sm);
+            margin-left: auto;
+            flex-shrink: 0;
+        }
+
+        .nav-link {
+            padding: 0.5rem 1rem;
+            color: var(--text-secondary);
+            text-decoration: none;
+            border-radius: 12px;
+            transition: all var(--duration-fast) var(--spring-smooth);
+            font-weight: 500;
+            font-size: 0.9rem;
+            will-change: transform;
+            transform: translate3d(0, 0, 0);
+        }
+
+        .nav-link:hover {
+            color: var(--crystal-teal);
+            background: rgba(78, 205, 196, 0.1);
+            transform: translate3d(0, -2px, 0) scale(1.03);
+        }
+
+        .nav-link:active {
+            transform: translate3d(0, 0, 0) scale(0.97);
+        }
+
+        .nav-link.active {
+            color: var(--crystal-teal);
+            background: rgba(78, 205, 196, 0.15);
+        }
+
+        .btn {
+            padding: 0.625rem 1.25rem;
+            border: none;
+            border-radius: 12px;
+            font-weight: 500;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all var(--duration-fast) var(--spring-gentle);
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            text-decoration: none;
+            will-change: transform;
+            transform: translate3d(0, 0, 0);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--crystal-mint), var(--crystal-teal));
+            color: white;
+            box-shadow: var(--shadow-crystal);
+            transition: all var(--duration-fast) var(--spring-smooth);
+        }
+
+        .btn-primary:hover {
+            transform: translate3d(0, -3px, 0) scale(1.02);
+            box-shadow: var(--shadow-hover);
+        }
+
+        .btn-primary:active {
+            transform: translate3d(0, -1px, 0) scale(0.98);
+            transition: all var(--duration-instant) var(--ease-out-expo);
+        }
+
+        .btn-ghost {
+            background: transparent;
+            color: var(--text-secondary);
+            border: 1px solid var(--crystal-border);
+            transition: all var(--duration-fast) var(--spring-gentle);
+        }
+
+        .btn-ghost:hover {
+            background: rgba(78, 205, 196, 0.1);
+            border-color: var(--crystal-mint);
+            transform: translate3d(0, -2px, 0);
+        }
+
+        .btn-ghost:active {
+            transform: translate3d(0, 0, 0) scale(0.96);
+        }
+
+        .theme-toggle {
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            border: 1px solid var(--crystal-border);
+            background: transparent;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            font-size: 1.25rem;
+        }
+
+        .theme-toggle:hover {
+            background: rgba(78, 205, 196, 0.1);
+            border-color: var(--crystal-mint);
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, var(--crystal-mint), var(--crystal-teal));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .user-avatar:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-hover);
+        }
+
+        /* Sidebar */
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 70px;
+            width: 280px;
+            height: calc(100vh - 70px);
+            background: var(--crystal-glass);
+            backdrop-filter: var(--blur-glass);
+            -webkit-backdrop-filter: var(--blur-glass);
+            border-right: 1px solid var(--crystal-border);
+            padding: var(--spacing-lg);
+            overflow-y: auto;
+            z-index: 900;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .sidebar::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .sidebar::-webkit-scrollbar-thumb {
+            background: var(--crystal-mint);
+            border-radius: 3px;
+        }
+
+        .sidebar-section {
+            margin-bottom: var(--spacing-lg);
+        }
+
+        .sidebar-title {
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-tertiary);
+            margin-bottom: var(--spacing-sm);
+        }
+
+        .sidebar-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.875rem 1rem;
+            color: var(--text-secondary);
+            text-decoration: none;
+            border-radius: 12px;
+            transition: all var(--duration-fast) var(--spring-smooth);
+            margin-bottom: 0.5rem;
+            cursor: pointer;
+            will-change: transform;
+            transform: translate3d(0, 0, 0);
+        }
+
+        .sidebar-item:hover {
+            background: rgba(78, 205, 196, 0.1);
+            color: var(--crystal-teal);
+            transform: translate3d(6px, 0, 0) scale(1.02);
+        }
+
+        .sidebar-item:active {
+            transform: translate3d(4px, 0, 0) scale(0.98);
+        }
+
+        .sidebar-item.active {
+            background: rgba(78, 205, 196, 0.15);
+            color: var(--crystal-teal);
+            font-weight: 600;
+        }
+
+        .sidebar-icon {
+            font-size: 1.25rem;
+            width: 24px;
+            text-align: center;
+        }
+
+        /* Main Content */
+        .main-content {
+            margin-left: 280px;
+            margin-top: 70px;
+            padding: var(--spacing-xl);
+            min-height: calc(100vh - 70px);
+            position: relative;
+            z-index: 1;
+        }
+
+        .page-header {
+            margin-bottom: var(--spacing-xl);
+            animation: slideDown 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .page-title {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(135deg, var(--crystal-teal), var(--crystal-mint));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .page-subtitle {
+            color: var(--text-secondary);
+            font-size: 1.125rem;
+        }
+
+        /* Crystal Cards */
+        .crystal-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: var(--spacing-lg);
+            margin-bottom: var(--spacing-xl);
+        }
+
+        .crystal-card {
+            background: var(--crystal-white);
+            border-radius: 24px;
+            padding: var(--spacing-lg);
+            border: 1px solid var(--crystal-border);
+            box-shadow: var(--shadow-crystal);
+            transition: all var(--duration-normal) var(--spring-smooth);
+            position: relative;
+            overflow: hidden;
+            will-change: transform, box-shadow;
+            transform: translate3d(0, 0, 0);
+        }
+
+        .crystal-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--crystal-mint), var(--crystal-teal));
+            opacity: 0;
+            transition: opacity var(--duration-fast) var(--ease-out-expo);
+        }
+
+        .crystal-card:hover {
+            transform: translate3d(0, -6px, 0) scale(1.01);
+            box-shadow: var(--shadow-hover);
+            border-color: var(--crystal-mint);
+        }
+
+        .crystal-card:hover::before {
+            opacity: 1;
+        }
+
+        .crystal-card:active {
+            transform: translate3d(0, -2px, 0) scale(0.99);
+            transition: all var(--duration-instant) var(--ease-out-expo);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: var(--spacing-md);
+        }
+
+        .card-label {
+            font-size: 0.875rem;
+            color: var(--text-tertiary);
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .card-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            background: rgba(78, 205, 196, 0.1);
+            color: var(--crystal-teal);
+        }
+
+        .card-value {
+            font-family: 'Clash Display', sans-serif;
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(135deg, var(--crystal-teal), var(--crystal-mint));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .card-change {
+            font-size: 0.875rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .card-change.positive {
+            color: var(--success);
+        }
+
+        .card-change.negative {
+            color: var(--danger);
+        }
+
+        /* Charts Container */
+        .chart-container {
+            background: var(--crystal-white);
+            border-radius: 24px;
+            padding: var(--spacing-xl);
+            border: 1px solid var(--crystal-border);
+            box-shadow: var(--shadow-crystal);
+            margin-bottom: var(--spacing-xl);
+        }
+
+        .chart-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: var(--spacing-lg);
+        }
+
+        .chart-title {
+            font-size: 1.5rem;
+        }
+
+        /* Table */
+        .table-container {
+            background: var(--crystal-white);
+            border-radius: 24px;
+            border: 1px solid var(--crystal-border);
+            box-shadow: var(--shadow-crystal);
+            overflow: hidden;
+        }
+
+        .table-scroll-wrap {
+            overflow-x: auto;
+        }
+
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 1050px;
+        }
+
+        .table thead {
+            background: rgba(78, 205, 196, 0.05);
+        }
+
+        .table th {
+            padding: 1rem 1.5rem;
+            text-align: left;
+            font-weight: 600;
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            border-bottom: 1px solid var(--crystal-border);
+        }
+
+        .table td {
+            padding: 1.1rem 1.25rem;
+            border-bottom: 1px solid var(--crystal-border);
+            color: var(--text-primary);
+            vertical-align: middle;
+        }
+
+        .table tbody tr {
+            transition: background 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .table tbody tr:hover {
+            background: rgba(78, 205, 196, 0.05);
+        }
+
+        .table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        /* Status Badges */
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.375rem 0.875rem;
+            border-radius: 20px;
+            font-size: 0.875rem;
+            font-weight: 500;
+        }
+
+        .badge-success {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--success);
+        }
+
+        .badge-warning {
+            background: rgba(245, 158, 11, 0.1);
+            color: var(--warning);
+        }
+
+        .badge-danger {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--danger);
+        }
+
+        .badge-primary {
+            background: rgba(78, 205, 196, 0.1);
+            color: var(--crystal-teal);
+        }
+
+        /* Profit/Loss Indicator */
+        .profit-loss-card {
+            background: var(--crystal-white);
+            border-radius: 24px;
+            padding: var(--spacing-xl);
+            border: 1px solid var(--crystal-border);
+            box-shadow: var(--shadow-deep);
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .profit-loss-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, var(--crystal-mint) 0%, transparent 70%);
+            opacity: 0.05;
+            animation: rotate 20s linear infinite;
+        }
+
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .profit-loss-label {
+            font-size: 1rem;
+            color: var(--text-tertiary);
+            margin-bottom: var(--spacing-sm);
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+        }
+
+        .profit-loss-value {
+            font-family: 'Clash Display', sans-serif;
+            font-size: 4rem;
+            font-weight: 700;
+            margin-bottom: var(--spacing-sm);
+            position: relative;
+            z-index: 1;
+        }
+
+        .profit-loss-value.profit {
+            color: var(--profit);
+            text-shadow: 0 0 40px rgba(5, 150, 105, 0.3);
+        }
+
+        .profit-loss-value.loss {
+            color: var(--loss);
+            text-shadow: 0 0 40px rgba(220, 38, 38, 0.3);
+        }
+
+        .profit-loss-amount {
+            font-size: 2rem;
+            color: var(--text-secondary);
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Modal */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(8px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            opacity: 0;
+            transition: opacity var(--duration-normal) var(--ease-out-expo);
+        }
+
+        .modal.active {
+            display: flex;
+            opacity: 1;
+        }
+
+        .modal-content {
+            background: var(--crystal-white);
+            border-radius: 24px;
+            padding: var(--spacing-xl);
+            max-width: 600px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: var(--shadow-deep);
+            border: 1px solid var(--crystal-border);
+            transform: translate3d(0, 30px, 0) scale(0.92);
+            opacity: 0;
+            transition: all var(--duration-normal) var(--spring-smooth);
+            will-change: transform, opacity;
+        }
+
+        .modal.active .modal-content {
+            transform: translate3d(0, 0, 0) scale(1);
+            opacity: 1;
+        }
+
+        .modal-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: var(--spacing-lg);
+            padding-bottom: var(--spacing-md);
+            border-bottom: 1px solid var(--crystal-border);
+        }
+
+        .modal-title {
+            font-size: 1.75rem;
+        }
+
+        .close-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 12px;
+            border: none;
+            background: rgba(78, 205, 196, 0.1);
+            color: var(--text-secondary);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+            transition: all 0.3s;
+        }
+
+        .close-btn:hover {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--danger);
+        }
+
+        /* Form Elements */
+        .form-group {
+            margin-bottom: var(--spacing-lg);
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: var(--text-primary);
+        }
+
+        .form-input,
+        .form-select,
+        .form-textarea {
+            width: 100%;
+            padding: 0.875rem 1rem;
+            border: 2px solid var(--crystal-border);
+            border-radius: 12px;
+            font-size: 1rem;
+            transition: all var(--duration-fast) var(--spring-gentle);
+            background: var(--crystal-light);
+            color: var(--text-primary);
+            will-change: border-color, transform;
+        }
+
+        .form-input:focus,
+        .form-select:focus,
+        .form-textarea:focus {
+            outline: none;
+            border-color: var(--crystal-mint);
+            box-shadow: 0 0 0 4px rgba(78, 205, 196, 0.12);
+            transform: translate3d(0, -1px, 0) scale(1.005);
+        }
+
+        /* Import Drop Zone */
+        .import-zone {
+            border: 2px dashed var(--crystal-border);
+            border-radius: 24px;
+            padding: var(--spacing-xl);
+            text-align: center;
+            background: rgba(78, 205, 196, 0.02);
+            cursor: pointer;
+            transition: all var(--duration-normal) var(--spring-smooth);
+            will-change: transform;
+            transform: translate3d(0, 0, 0);
+        }
+
+        .import-zone:hover,
+        .import-zone.dragover {
+            border-color: var(--crystal-mint);
+            background: rgba(78, 205, 196, 0.05);
+            transform: translate3d(0, -4px, 0) scale(1.01);
+            box-shadow: var(--shadow-crystal);
+        }
+
+        .import-icon {
+            font-size: 3rem;
+            margin-bottom: var(--spacing-sm);
+            color: var(--crystal-teal);
+            transition: transform var(--duration-fast) var(--spring-bouncy);
+            display: inline-block;
+            will-change: transform;
+        }
+
+        .import-zone:hover .import-icon {
+            transform: translate3d(0, -8px, 0) scale(1.1) rotate(5deg);
+        }
+
+        /* Notification */
+        .notification {
+            position: fixed;
+            top: 90px;
+            right: var(--spacing-lg);
+            background: var(--crystal-white);
+            border-radius: 16px;
+            padding: var(--spacing-md) var(--spacing-lg);
+            box-shadow: var(--shadow-deep);
+            border: 1px solid var(--crystal-border);
+            transform: translateX(400px);
+            transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 3000;
+            max-width: 350px;
+        }
+
+        .notification.show {
+            transform: translateX(0);
+        }
+
+        .notification-header {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .notification-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.125rem;
+        }
+
+        .notification.success .notification-icon {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--success);
+        }
+
+        .notification.error .notification-icon {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--danger);
+        }
+
+        .notification-title {
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        /* Price Lab Slider */
+        .price-slider-container {
+            margin: var(--spacing-lg) 0;
+        }
+
+        .price-slider {
+            width: 100%;
+            height: 6px;
+            border-radius: 3px;
+            background: rgba(78, 205, 196, 0.2);
+            outline: none;
+            -webkit-appearance: none;
+        }
+
+        .price-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--crystal-mint), var(--crystal-teal));
+            cursor: pointer;
+            box-shadow: var(--shadow-crystal);
+        }
+
+        /* Responsive */
+        /* ============================================================
+           RESPONSIVE DESIGN — PC / Tablet / Mobile
+        ============================================================ */
+
+        /* ── Hamburger button (hidden on desktop) ── */
+        .hamburger-btn {
+            display: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            border: 1px solid var(--crystal-border);
+            background: transparent;
+            cursor: pointer;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            gap: 5px;
+            padding: 8px;
+            transition: background 0.2s;
+            flex-shrink: 0;
+        }
+
+        .hamburger-btn:hover { background: rgba(78,205,196,0.1); }
+
+        .hamburger-line {
+            display: block;
+            width: 100%;
+            height: 2px;
+            background: var(--text-secondary);
+            border-radius: 2px;
+            transition: all 0.3s cubic-bezier(0.4,0,0.2,1);
+            transform-origin: center;
+        }
+
+        .hamburger-btn.open .hamburger-line:nth-child(1) {
+            transform: translateY(7px) rotate(45deg);
+        }
+        .hamburger-btn.open .hamburger-line:nth-child(2) {
+            opacity: 0;
+            transform: scaleX(0);
+        }
+        .hamburger-btn.open .hamburger-line:nth-child(3) {
+            transform: translateY(-7px) rotate(-45deg);
+        }
+
+        /* ── Sidebar overlay backdrop ── */
+        .sidebar-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.45);
+            backdrop-filter: blur(2px);
+            z-index: 850;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .sidebar-overlay.show {
+            opacity: 1;
+        }
+
+        /* ── Bottom nav bar (mobile only) ── */
+        .bottom-nav {
+            display: none;
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 62px;
+            background: var(--crystal-glass);
+            backdrop-filter: var(--blur-glass);
+            -webkit-backdrop-filter: var(--blur-glass);
+            border-top: 1px solid var(--crystal-border);
+            z-index: 980;
+            justify-content: space-around;
+            align-items: center;
+            padding: 0 8px;
+            padding-bottom: env(safe-area-inset-bottom, 0);
+        }
+
+        .bottom-nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2px;
+            padding: 6px 10px;
+            border-radius: 12px;
+            border: none;
+            background: transparent;
+            cursor: pointer;
+            transition: all 0.2s var(--spring-smooth);
+            color: var(--text-tertiary);
+            font-size: 0.68rem;
+            font-weight: 600;
+            font-family: 'Inter', sans-serif;
+            min-width: 48px;
+        }
+
+        .bottom-nav-item .bnav-icon {
+            font-size: 1.3rem;
+            transition: transform 0.2s var(--spring-bouncy);
+        }
+
+        .bottom-nav-item.active {
+            color: var(--crystal-teal);
+        }
+
+        .bottom-nav-item.active .bnav-icon {
+            transform: scale(1.15) translateY(-2px);
+        }
+
+        .bottom-nav-item:active .bnav-icon {
+            transform: scale(0.88);
+        }
+
+        /* ── TABLET: 769px – 1024px ── */
+        @media (max-width: 1024px) {
+            .sidebar {
+                width: 220px;
+            }
+            .main-content {
+                margin-left: 220px;
+                padding: 1.5rem;
+            }
+            .crystal-grid {
+                grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            }
+            .page-title {
+                font-size: 2rem;
+            }
+            .table th, .table td {
+                padding: 0.875rem 1rem;
+                font-size: 0.875rem;
+            }
+            .row-edit-btn, .row-adjust-btn, .row-delete-btn {
+                padding: 4px 8px;
+                font-size: 0.74rem;
+            }
+        }
+
+        /* ── MOBILE + SMALL TABLET: ≤ 768px ── */
+        @media (max-width: 768px) {
+
+            /* Nav */
+            .top-nav {
+                padding: 0 1rem;
+                gap: 8px;
+            }
+
+            .nav-links {
+                display: none;
+            }
+
+            .hamburger-btn {
+                display: flex;
+                order: -1;
+            }
+
+            .nav-actions .btn-primary span {
+                display: none;
+            }
+
+            .nav-actions .btn-primary::after {
+                content: '+';
+            }
+
+            /* Show only icon on small screens */
+            .nav-actions .btn-primary {
+                min-width: 36px;
+                padding: 0.5rem 0.75rem;
+            }
+
+            /* Sidebar: slides in from left */
+            .sidebar {
+                transform: translateX(-110%);
+                width: 280px;
+                transition: transform 0.32s cubic-bezier(0.4,0,0.2,1);
+                z-index: 900;
+            }
+
+            .sidebar.mobile-open {
+                transform: translateX(0);
+                box-shadow: 0 0 60px rgba(0,0,0,0.2);
+            }
+
+            /* Sidebar overlay */
+            .sidebar-overlay {
+                display: block;
+                pointer-events: none;
+            }
+
+            .sidebar-overlay.show {
+                pointer-events: all;
+            }
+
+            /* Main content: full width, space for bottom nav */
+            .main-content {
+                margin-left: 0;
+                padding: 1rem;
+                padding-bottom: 80px;
+            }
+
+            /* Page header */
+            .page-title {
+                font-size: 1.6rem;
+            }
+
+            .page-subtitle {
+                font-size: 0.95rem;
+            }
+
+            /* Cards: single column */
+            .crystal-grid {
+                grid-template-columns: 1fr;
+                gap: 1rem;
+            }
+
+            .card-value {
+                font-size: 1.9rem;
+            }
+
+            /* Charts grid: stack */
+            .crystal-grid[style*="400px"] {
+                grid-template-columns: 1fr !important;
+            }
+
+            /* Table container: horizontal scroll */
+            .table-scroll-wrap {
+                overflow-x: auto;
+                -webkit-overflow-scrolling: touch;
+            }
+
+            .table {
+                min-width: 780px;
+            }
+
+            /* Table cells: tighter */
+            .table th, .table td {
+                padding: 0.75rem 0.85rem;
+                font-size: 0.82rem;
+            }
+
+            /* Action buttons: icon-only on mobile */
+            .row-edit-btn,
+            .row-adjust-btn,
+            .row-delete-btn {
+                padding: 5px 7px;
+                font-size: 0.72rem;
+            }
+
+            .row-edit-btn span,
+            .row-adjust-btn span,
+            .row-delete-btn span {
+                display: none;
+            }
+
+            /* Row actions: tighter */
+            .row-actions-cell {
+                gap: 3px;
+            }
+
+            /* Inventory toolbar: wrap nicely */
+            .table-container > div:first-child {
+                flex-wrap: wrap;
+                gap: 0.625rem !important;
+                padding: 1rem !important;
+            }
+
+            #inventorySearch {
+                min-width: 100% !important;
+                width: 100%;
+            }
+
+            /* Status filter buttons: compact */
+            .status-filter-btn {
+                padding: 0.35rem 0.65rem;
+                font-size: 0.75rem;
+            }
+
+            /* Stock summary bar: wrap */
+            .stock-summary-bar {
+                flex-wrap: wrap;
+                padding: 0.75rem 1rem;
+                gap: 0.75rem;
+            }
+
+            /* Profit/loss */
+            .profit-loss-value {
+                font-size: 2.5rem;
+            }
+
+            /* Modal: full screen on mobile */
+            .modal-content {
+                width: 96%;
+                max-height: 88vh;
+                border-radius: 20px;
+                padding: 1.25rem;
+            }
+
+            .modal-title {
+                font-size: 1.4rem;
+            }
+
+            /* Bottom nav: show */
+            .bottom-nav {
+                display: flex;
+            }
+
+            /* Charts: reduce height */
+            canvas {
+                max-height: 220px !important;
+            }
+
+            /* Insights panel */
+            .insights-panel {
+                padding: 1.25rem;
+            }
+
+            /* Two-column form grids: single column */
+            .crystal-grid[style*="1fr 1fr"] {
+                grid-template-columns: 1fr !important;
+            }
+        }
+
+        /* ── VERY SMALL: ≤ 400px ── */
+        @media (max-width: 400px) {
+            .main-content {
+                padding: 0.75rem;
+                padding-bottom: 80px;
+            }
+
+            .page-title {
+                font-size: 1.35rem;
+            }
+
+            .logo span {
+                display: none;
+            }
+
+            .card-value {
+                font-size: 1.6rem;
+            }
+
+            .bottom-nav-item {
+                min-width: 40px;
+                padding: 4px 6px;
+                font-size: 0.6rem;
+            }
+
+            .bottom-nav-item .bnav-icon {
+                font-size: 1.15rem;
+            }
+        }
+
+        /* ── LARGE DESKTOP: ≥ 1400px ── */
+        @media (min-width: 1400px) {
+            .sidebar {
+                width: 300px;
+            }
+            .main-content {
+                margin-left: 300px;
+                padding: 2.5rem 3rem;
+            }
+            .crystal-grid {
+                grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            }
+        }
+
+        /* Content Sections */
+        .content-section {
+            display: none;
+            animation: fadeIn 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .content-section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Insights Panel */
+        .insights-panel {
+            background: linear-gradient(135deg, rgba(78, 205, 196, 0.05), rgba(47, 181, 172, 0.02));
+            border-radius: 24px;
+            padding: var(--spacing-xl);
+            border: 1px solid var(--crystal-border);
+            margin-bottom: var(--spacing-xl);
+        }
+
+        .insight-item {
+            display: flex;
+            align-items: flex-start;
+            gap: var(--spacing-md);
+            padding: var(--spacing-md);
+            background: var(--crystal-white);
+            border-radius: 16px;
+            margin-bottom: var(--spacing-sm);
+        }
+
+        .insight-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            background: rgba(78, 205, 196, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--crystal-teal);
+            font-size: 1.25rem;
+            flex-shrink: 0;
+        }
+
+        .insight-content h4 {
+            margin-bottom: 0.25rem;
+            color: var(--text-primary);
+        }
+
+        .insight-content p {
+            color: var(--text-secondary);
+            font-size: 0.9375rem;
+        }
+
+        /* Image Upload Area */
+        .image-upload-area {
+            border: 2px dashed var(--crystal-border);
+            border-radius: 16px;
+            padding: 1.5rem;
+            text-align: center;
+            background: rgba(78, 205, 196, 0.02);
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .image-upload-area:hover {
+            border-color: var(--crystal-mint);
+            background: rgba(78, 205, 196, 0.06);
+        }
+
+        .image-upload-area.has-image {
+            border-color: var(--crystal-mint);
+            padding: 0;
+        }
+
+        .image-upload-area .upload-placeholder {
+            pointer-events: none;
+        }
+
+        .image-upload-area .upload-icon {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+            display: block;
+        }
+
+        .image-upload-area .upload-text {
+            color: var(--text-tertiary);
+            font-size: 0.875rem;
+        }
+
+        .item-image-preview {
+            width: 100%;
+            height: 160px;
+            object-fit: cover;
+            border-radius: 14px;
+            display: block;
+        }
+
+        .image-remove-btn {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: rgba(239, 68, 68, 0.9);
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-size: 0.875rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+            z-index: 10;
+        }
+
+        .image-remove-btn:hover {
+            background: var(--danger);
+            transform: scale(1.1);
+        }
+
+        /* Inventory item cell — image + name inline */
+        .item-cell {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .inv-thumb {
+            width: 40px;
+            height: 40px;
+            min-width: 40px;
+            border-radius: 10px;
+            object-fit: cover;
+            border: 1.5px solid var(--crystal-border);
+            background: rgba(78, 205, 196, 0.08);
+            box-shadow: 0 2px 8px rgba(78,205,196,0.12);
+            transition: all var(--duration-fast) var(--spring-smooth);
+            will-change: transform;
+            transform: translate3d(0, 0, 0);
+        }
+
+        .inv-thumb:hover {
+            transform: translate3d(0, -2px, 0) scale(1.18) rotate(2deg);
+            box-shadow: 0 6px 20px rgba(78,205,196,0.35);
+            border-color: var(--crystal-teal);
+        }
+
+        .inv-no-img {
+            width: 40px;
+            height: 40px;
+            min-width: 40px;
+            border-radius: 10px;
+            background: rgba(78, 205, 196, 0.08);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            color: var(--crystal-teal);
+            border: 1.5px dashed var(--crystal-border);
+            transition: all var(--duration-fast) var(--spring-gentle);
+            will-change: transform;
+        }
+
+        .inv-no-img:hover {
+            transform: translate3d(0, -2px, 0) scale(1.1);
+            background: rgba(78, 205, 196, 0.15);
+        }
+
+        .item-name-block {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .item-name-main {
+            font-weight: 600;
+            color: var(--text-primary);
+            font-size: 0.9375rem;
+            line-height: 1.2;
+        }
+
+        .item-name-cat {
+            font-size: 0.75rem;
+            color: var(--text-tertiary);
+        }
+
+        /* Row selection */
+        .table tbody tr {
+            cursor: pointer;
+            transition: all var(--duration-fast) var(--spring-gentle);
+            position: relative;
+            will-change: transform, background;
+            transform: translate3d(0, 0, 0);
+        }
+
+        .table tbody tr:hover {
+            background: rgba(78, 205, 196, 0.05);
+            transform: translate3d(0, -1px, 0);
+        }
+
+        .table tbody tr.selected {
+            background: rgba(78, 205, 196, 0.12) !important;
+            outline: 2px solid rgba(78, 205, 196, 0.4);
+            outline-offset: -2px;
+            transform: translate3d(0, -1px, 0) scale(1.001);
+        }
+
+        .table tbody tr.selected td:first-child {
+            border-left: 3px solid var(--crystal-teal);
+        }
+
+        /* Delete selected button */
+        .delete-selected-btn {
+            display: none;
+            align-items: center;
+            gap: 0.5rem;
+            background: rgba(239,68,68,0.1);
+            color: var(--danger);
+            border: 1px solid rgba(239,68,68,0.3);
+            border-radius: 12px;
+            padding: 0.5rem 1rem;
+            font-weight: 600;
+            font-size: 0.875rem;
+            cursor: pointer;
+            transition: all var(--duration-fast) var(--spring-smooth);
+            will-change: transform;
+            transform: translate3d(0, 0, 0) scale(0.9);
+            opacity: 0;
+        }
+
+        .delete-selected-btn:hover {
+            background: rgba(239,68,68,0.18);
+            transform: translate3d(0, -2px, 0) scale(1.02);
+        }
+
+        .delete-selected-btn:active {
+            transform: translate3d(0, 0, 0) scale(0.95);
+        }
+
+        .delete-selected-btn.visible {
+            display: inline-flex;
+            animation: popIn var(--duration-normal) var(--spring-bouncy);
+            transform: translate3d(0, 0, 0) scale(1);
+            opacity: 1;
+        }
+
+        @keyframes popIn {
+            0% { transform: translate3d(0, -10px, 0) scale(0.7); opacity: 0; }
+            50% { transform: translate3d(0, 2px, 0) scale(1.05); }
+            100% { transform: translate3d(0, 0, 0) scale(1); opacity: 1; }
+        }
+
+        /* Selection count chip */
+        .selection-chip {
+            background: rgba(78,205,196,0.12);
+            color: var(--crystal-teal);
+            font-size: 0.8125rem;
+            font-weight: 600;
+            padding: 0.35rem 0.75rem;
+            border-radius: 20px;
+            border: 1px solid var(--crystal-border);
+            display: none;
+            transition: all var(--duration-fast) var(--spring-bouncy);
+            transform: translate3d(0, 0, 0) scale(0.8);
+            opacity: 0;
+        }
+
+        .selection-chip.visible {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            transform: translate3d(0, 0, 0) scale(1);
+            opacity: 1;
+            animation: chipBounce var(--duration-normal) var(--spring-bouncy);
+        }
+
+        @keyframes chipBounce {
+            0% { transform: translate3d(0, -10px, 0) scale(0.5); opacity: 0; }
+            50% { transform: translate3d(0, 0, 0) scale(1.08); }
+            100% { transform: translate3d(0, 0, 0) scale(1); opacity: 1; }
+        }
+
+        /* Excel Import Styles */
+        .excel-upload-zone {
+            border: 2px dashed var(--crystal-border);
+            border-radius: 24px;
+            padding: var(--spacing-xl);
+            text-align: center;
+            background: rgba(78, 205, 196, 0.02);
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            margin-bottom: var(--spacing-lg);
+        }
+
+        .excel-upload-zone:hover,
+        .excel-upload-zone.dragover {
+            border-color: var(--crystal-mint);
+            background: rgba(78, 205, 196, 0.06);
+            transform: scale(1.01);
+        }
+
+        .excel-preview-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.875rem;
+            margin-top: var(--spacing-md);
+        }
+
+        .excel-preview-table th {
+            background: rgba(78, 205, 196, 0.1);
+            padding: 0.75rem 1rem;
+            text-align: left;
+            font-weight: 600;
+            color: var(--crystal-teal);
+            border-bottom: 2px solid var(--crystal-border);
+        }
+
+        .excel-preview-table td {
+            padding: 0.625rem 1rem;
+            border-bottom: 1px solid var(--crystal-border);
+            color: var(--text-primary);
+        }
+
+        .excel-preview-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .excel-preview-table tr:hover td {
+            background: rgba(78, 205, 196, 0.04);
+        }
+
+        .column-mapping {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: var(--spacing-sm);
+            margin: var(--spacing-md) 0;
+        }
+
+        .mapping-row {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.625rem 1rem;
+            background: rgba(78, 205, 196, 0.04);
+            border-radius: 10px;
+            border: 1px solid var(--crystal-border);
+        }
+
+        .mapping-label {
+            font-size: 0.8125rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            min-width: 100px;
+        }
+
+        .mapping-select {
+            flex: 1;
+            padding: 0.375rem 0.75rem;
+            border: 1px solid var(--crystal-border);
+            border-radius: 8px;
+            font-size: 0.8125rem;
+            background: var(--crystal-light);
+            color: var(--text-primary);
+        }
+
+        .import-stats-bar {
+            display: flex;
+            gap: var(--spacing-md);
+            padding: var(--spacing-md);
+            background: rgba(78, 205, 196, 0.05);
+            border-radius: 16px;
+            margin-bottom: var(--spacing-md);
+        }
+
+        .import-stat {
+            text-align: center;
+        }
+
+        .import-stat-value {
+            font-family: 'Clash Display', sans-serif;
+            font-size: 1.75rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--crystal-teal), var(--crystal-mint));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .import-stat-label {
+            font-size: 0.75rem;
+            color: var(--text-tertiary);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        /* Excel import tab in Add Item modal */
+        .modal-tabs {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: var(--spacing-lg);
+            border-bottom: 2px solid var(--crystal-border);
+            padding-bottom: 0;
+        }
+
+        .modal-tab {
+            padding: 0.625rem 1.25rem;
+            border: none;
+            background: none;
+            color: var(--text-secondary);
+            font-weight: 500;
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+            margin-bottom: -2px;
+            border-radius: 8px 8px 0 0;
+            transition: all 0.2s;
+            font-size: 0.9rem;
+        }
+
+        .modal-tab:hover {
+            color: var(--crystal-teal);
+        }
+
+        .modal-tab.active {
+            color: var(--crystal-teal);
+            border-bottom-color: var(--crystal-teal);
+            background: rgba(78, 205, 196, 0.05);
+        }
+
+        .modal-tab-content {
+            display: none;
+        }
+
+        .modal-tab-content.active {
+            display: block;
+        }
+
+        /* Stock summary row in inventory */
+        .stock-summary-bar {
+            display: flex;
+            gap: var(--spacing-md);
+            padding: var(--spacing-md) var(--spacing-lg);
+            background: rgba(78, 205, 196, 0.04);
+            border-bottom: 1px solid var(--crystal-border);
+            flex-wrap: wrap;
+        }
+
+        .stock-summary-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .stock-summary-label {
+            font-size: 0.8125rem;
+            color: var(--text-tertiary);
+        }
+
+        .stock-summary-value {
+            font-weight: 700;
+            font-size: 0.9375rem;
+            color: var(--crystal-teal);
+        }
+
+        /* ── Row Action Buttons ── */
+        .row-actions-cell {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            justify-content: center;
+        }
+
+        /* Edit item row button */
+        .row-edit-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 5px 10px;
+            border-radius: 8px;
+            border: 1.5px solid rgba(78,205,196,0.4);
+            background: rgba(78,205,196,0.08);
+            color: var(--crystal-teal);
+            cursor: pointer;
+            font-size: 0.78rem;
+            font-weight: 600;
+            opacity: 1;
+            transition: all 0.18s var(--spring-gentle);
+            white-space: nowrap;
+        }
+
+        .row-edit-btn:hover {
+            background: rgba(78,205,196,0.2);
+            border-color: var(--crystal-teal);
+            transform: translateY(-1px);
+            box-shadow: 0 3px 10px rgba(78,205,196,0.25);
+        }
+
+        .row-adjust-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 5px 10px;
+            border-radius: 8px;
+            border: 1.5px solid rgba(245,158,11,0.3);
+            background: rgba(245,158,11,0.07);
+            color: var(--warning);
+            cursor: pointer;
+            font-size: 0.78rem;
+            font-weight: 600;
+            opacity: 1;
+            transition: all 0.18s var(--spring-gentle);
+            white-space: nowrap;
+        }
+
+        .row-adjust-btn:hover {
+            background: rgba(245,158,11,0.18);
+            border-color: var(--warning);
+            transform: translateY(-1px);
+            box-shadow: 0 3px 10px rgba(245,158,11,0.2);
+        }
+
+        .row-delete-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 5px 10px;
+            border-radius: 8px;
+            border: 1.5px solid rgba(239,68,68,0.3);
+            background: rgba(239,68,68,0.06);
+            color: var(--danger);
+            cursor: pointer;
+            font-size: 0.78rem;
+            font-weight: 600;
+            opacity: 1;
+            transition: all 0.18s var(--spring-gentle);
+            white-space: nowrap;
+        }
+
+        .row-delete-btn:hover {
+            background: rgba(239,68,68,0.15);
+            border-color: var(--danger);
+            transform: translateY(-1px);
+            box-shadow: 0 3px 10px rgba(239,68,68,0.2);
+        }
+
+        /* ── Context / Action Menu ── */
+        .row-more-btn {
+            width: 30px;
+            height: 30px;
+            border-radius: 8px;
+            border: 1.5px solid var(--crystal-border);
+            background: transparent;
+            color: var(--text-secondary);
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+            opacity: 1;
+            transition: all 0.2s;
+            position: relative;
+        }
+
+        .row-more-btn:hover {
+            background: rgba(107,114,128,0.12);
+            border-color: var(--text-secondary);
+            transform: scale(1.1);
+        }
+
+        .action-menu {
+            position: fixed;
+            background: var(--crystal-white);
+            border: 1px solid var(--crystal-border);
+            border-radius: 14px;
+            box-shadow: 0 12px 40px rgba(0,0,0,0.15);
+            z-index: 9999;
+            min-width: 200px;
+            overflow: hidden;
+            animation: menuPop 0.15s cubic-bezier(0.34,1.56,0.64,1);
+            display: none;
+        }
+
+        .action-menu.show {
+            display: block;
+        }
+
+        @keyframes menuPop {
+            from { transform: scale(0.85); opacity: 0; }
+            to   { transform: scale(1);    opacity: 1; }
+        }
+
+        .action-menu-header {
+            padding: 0.75rem 1rem 0.5rem;
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: var(--text-tertiary);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            border-bottom: 1px solid var(--crystal-border);
+        }
+
+        .action-menu-item {
+            display: flex;
+            align-items: center;
+            gap: 0.65rem;
+            padding: 0.65rem 1rem;
+            cursor: pointer;
+            transition: background 0.15s;
+            font-size: 0.9rem;
+            color: var(--text-primary);
+            border: none;
+            background: none;
+            width: 100%;
+            text-align: left;
+        }
+
+        .action-menu-item:hover {
+            background: rgba(78,205,196,0.07);
+        }
+
+        .action-menu-item.danger {
+            color: var(--danger);
+        }
+
+        .action-menu-item.danger:hover {
+            background: rgba(239,68,68,0.07);
+        }
+
+        .action-menu-item.warn {
+            color: var(--warning);
+        }
+
+        .action-menu-item.warn:hover {
+            background: rgba(245,158,11,0.07);
+        }
+
+        .action-menu-divider {
+            height: 1px;
+            background: var(--crystal-border);
+            margin: 0.25rem 0;
+        }
+
+        /* Archive / Unlist badges */
+        .badge-archived {
+            background: rgba(107,114,128,0.12);
+            color: #6B7280;
+        }
+
+        .badge-unlisted {
+            background: rgba(245,158,11,0.1);
+            color: var(--warning);
+        }
+
+        /* Status filter tabs in inventory bar */
+        .status-filter-group {
+            display: flex;
+            gap: 0.375rem;
+        }
+
+        .status-filter-btn {
+            padding: 0.4rem 0.875rem;
+            border-radius: 20px;
+            border: 1px solid var(--crystal-border);
+            background: transparent;
+            color: var(--text-secondary);
+            font-size: 0.8125rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+
+        .status-filter-btn:hover,
+        .status-filter-btn.active {
+            background: rgba(78,205,196,0.12);
+            border-color: var(--crystal-teal);
+            color: var(--crystal-teal);
+        }
+
+        /* Dashboard table: cost + selling price columns */
+        .price-pair {
+            display: flex;
+            gap: 0.75rem;
+            align-items: center;
+        }
+
+        .price-cost {
+            font-size: 0.82rem;
+            color: var(--text-secondary);
+        }
+
+        .price-sell {
+            font-weight: 700;
+            color: var(--crystal-teal);
+        }
+
+        /* Stock editor inside edit modal */
+        .stock-editor {
+            display: flex;
+            align-items: center;
+            gap: 0;
+            border: 2px solid var(--crystal-border);
+            border-radius: 12px;
+            overflow: hidden;
+            transition: border-color 0.2s;
+        }
+
+        .stock-editor:focus-within {
+            border-color: var(--crystal-mint);
+            box-shadow: 0 0 0 3px rgba(78,205,196,0.1);
+        }
+
+        .stock-btn {
+            width: 44px;
+            height: 44px;
+            border: none;
+            background: rgba(78,205,196,0.08);
+            color: var(--crystal-teal);
+            font-size: 1.4rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.15s;
+            flex-shrink: 0;
+        }
+
+        .stock-btn:hover {
+            background: rgba(78,205,196,0.2);
+        }
+
+        .stock-btn-minus:hover {
+            background: rgba(239,68,68,0.12);
+            color: var(--danger);
+        }
+
+        .stock-btn-plus:hover {
+            background: rgba(16,185,129,0.12);
+            color: var(--success);
+        }
+
+        .stock-input {
+            flex: 1;
+            border: none !important;
+            border-radius: 0 !important;
+            box-shadow: none !important;
+            text-align: center;
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            background: var(--crystal-light);
+        }
+
+        .stock-input:focus {
+            outline: none;
+            border: none !important;
+            box-shadow: none !important;
+        }
+
+        .stock-quick-btns {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 0.625rem;
+        }
+
+        .stock-quick {
+            padding: 0.3rem 0.75rem;
+            border-radius: 8px;
+            border: 1px solid var(--crystal-border);
+            background: transparent;
+            color: var(--text-secondary);
+            font-size: 0.8125rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+
+        .stock-quick:hover {
+            border-color: var(--crystal-teal);
+            background: rgba(78,205,196,0.08);
+            color: var(--crystal-teal);
+        }
+
+        /* Live value preview strip */
+        .edit-value-preview {
+            display: flex;
+            gap: 1rem;
+            padding: 1rem 1.25rem;
+            background: rgba(78,205,196,0.05);
+            border-radius: 12px;
+            border: 1px solid var(--crystal-border);
+            margin-top: 0.5rem;
+        }
+
+        .edit-value-item {
+            flex: 1;
+            text-align: center;
+        }
+
+        .edit-value-label {
+            display: block;
+            font-size: 0.75rem;
+            color: var(--text-tertiary);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 0.25rem;
+        }
+
+        .edit-value-num {
+            display: block;
+            font-family: 'Clash Display', sans-serif;
+            font-size: 1.25rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--crystal-teal), var(--crystal-mint));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* =============================================
+           STAGGERED ENTRANCE ANIMATIONS - 60fps
+        ============================================= */
+        
+        /* Staggered row entrance animation */
+        @keyframes rowSlideIn {
+            0% { 
+                opacity: 0; 
+                transform: translate3d(-30px, 0, 0); 
+            }
+            100% { 
+                opacity: 1; 
+                transform: translate3d(0, 0, 0); 
+            }
+        }
+
+        .table tbody tr {
+            animation: rowSlideIn var(--duration-normal) var(--spring-smooth) backwards;
+        }
+
+        /* Stagger delays for first 10 rows - performance optimized */
+        .table tbody tr:nth-child(1) { animation-delay: 0ms; }
+        .table tbody tr:nth-child(2) { animation-delay: 30ms; }
+        .table tbody tr:nth-child(3) { animation-delay: 60ms; }
+        .table tbody tr:nth-child(4) { animation-delay: 90ms; }
+        .table tbody tr:nth-child(5) { animation-delay: 120ms; }
+        .table tbody tr:nth-child(6) { animation-delay: 150ms; }
+        .table tbody tr:nth-child(7) { animation-delay: 180ms; }
+        .table tbody tr:nth-child(8) { animation-delay: 210ms; }
+        .table tbody tr:nth-child(9) { animation-delay: 240ms; }
+        .table tbody tr:nth-child(10) { animation-delay: 270ms; }
+        .table tbody tr:nth-child(n+11) { animation-delay: 300ms; }
+
+        /* Staggered card entrance */
+        @keyframes cardSlideUp {
+            0% { 
+                opacity: 0; 
+                transform: translate3d(0, 40px, 0) scale(0.92); 
+            }
+            100% { 
+                opacity: 1; 
+                transform: translate3d(0, 0, 0) scale(1); 
+            }
+        }
+
+        .crystal-card {
+            animation: cardSlideUp var(--duration-slow) var(--spring-smooth) backwards;
+        }
+
+        .crystal-grid .crystal-card:nth-child(1) { animation-delay: 0ms; }
+        .crystal-grid .crystal-card:nth-child(2) { animation-delay: 50ms; }
+        .crystal-grid .crystal-card:nth-child(3) { animation-delay: 100ms; }
+        .crystal-grid .crystal-card:nth-child(4) { animation-delay: 150ms; }
+        .crystal-grid .crystal-card:nth-child(5) { animation-delay: 200ms; }
+        .crystal-grid .crystal-card:nth-child(6) { animation-delay: 250ms; }
+        .crystal-grid .crystal-card:nth-child(n+7) { animation-delay: 300ms; }
+
+        /* Page header slide in */
+        @keyframes pageHeaderSlide {
+            0% {
+                opacity: 0;
+                transform: translate3d(0, -30px, 0);
+            }
+            100% {
+                opacity: 1;
+                transform: translate3d(0, 0, 0);
+            }
+        }
+
+        .page-header {
+            animation: pageHeaderSlide var(--duration-slow) var(--ease-out-expo);
+        }
+
+        /* =============================================
+           INSTANT ACTION FEEDBACK ANIMATIONS
+        ============================================= */
+
+        /* Delete row animation - slides out and fades */
+        @keyframes deleteRowOut {
+            0% {
+                opacity: 1;
+                transform: translate3d(0, 0, 0) scale(1);
+                max-height: 100px;
+            }
+            50% {
+                opacity: 0.3;
+                transform: translate3d(60px, 0, 0) scale(0.8);
+            }
+            100% {
+                opacity: 0;
+                transform: translate3d(100px, 0, 0) scale(0.5);
+                max-height: 0;
+                padding-top: 0;
+                padding-bottom: 0;
+                margin: 0;
+            }
+        }
+
+        .table tbody tr.deleting {
+            animation: deleteRowOut var(--duration-normal) var(--ease-out-expo) forwards;
+            pointer-events: none;
+            background: rgba(239, 68, 68, 0.08) !important;
+        }
+
+        /* New row added - bounces in */
+        @keyframes addRowIn {
+            0% {
+                opacity: 0;
+                transform: translate3d(0, -30px, 0) scale(0.8);
+                background: rgba(78, 205, 196, 0.2);
+            }
+            60% {
+                transform: translate3d(0, 5px, 0) scale(1.02);
+                background: rgba(78, 205, 196, 0.15);
+            }
+            100% {
+                opacity: 1;
+                transform: translate3d(0, 0, 0) scale(1);
+                background: transparent;
+            }
+        }
+
+        .table tbody tr.just-added {
+            animation: addRowIn var(--duration-slow) var(--spring-bouncy);
+        }
+
+        /* Row being edited - pulse highlight */
+        @keyframes editPulse {
+            0%, 100% {
+                background: rgba(78, 205, 196, 0.05);
+            }
+            50% {
+                background: rgba(78, 205, 196, 0.18);
+                box-shadow: 0 0 0 3px rgba(78, 205, 196, 0.2);
+            }
+        }
+
+        .table tbody tr.editing {
+            animation: editPulse 0.6s ease-in-out 2;
+        }
+
+        /* Stock adjustment flash */
+        @keyframes stockFlash {
+            0%, 100% { 
+                background: transparent; 
+            }
+            50% { 
+                background: rgba(16, 185, 129, 0.25);
+                transform: scale(1.05);
+            }
+        }
+
+        .table tbody tr.stock-adjusted {
+            animation: stockFlash var(--duration-normal) ease-out;
+        }
+
+        /* Loading state for rows */
+        @keyframes rowShimmer {
+            0% { background-position: -1000px 0; }
+            100% { background-position: 1000px 0; }
+        }
+
+        .table tbody tr.loading {
+            background: linear-gradient(
+                90deg,
+                rgba(78, 205, 196, 0.05) 0%,
+                rgba(78, 205, 196, 0.15) 50%,
+                rgba(78, 205, 196, 0.05) 100%
+            );
+            background-size: 1000px 100%;
+            animation: rowShimmer 1.5s linear infinite;
+            pointer-events: none;
+            opacity: 0.6;
+        }
+
+        /* Success flash for entire table */
+        @keyframes tableSuccess {
+            0%, 100% { 
+                box-shadow: var(--shadow-crystal); 
+            }
+            50% { 
+                box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.3),
+                            0 8px 32px rgba(78, 205, 196, 0.2);
+            }
+        }
+
+        .table-container.success-flash {
+            animation: tableSuccess 0.5s ease-out;
+        }
+    </style>
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div class="loading-screen" id="loadingScreen">
+        <div class="crystal-loader"></div>
+    </div>
+
+    <!-- Notification -->
+    <div class="notification" id="notification">
+        <div class="notification-header">
+            <div class="notification-icon">✓</div>
+            <div class="notification-title" id="notificationTitle">Success</div>
+        </div>
+        <div id="notificationMessage">Action completed successfully</div>
+    </div>
+
+    <!-- Top Navigation -->
+    <!-- Sidebar Overlay (mobile) -->
+    <div class="sidebar-overlay" id="sidebarOverlay" onclick="closeMobileSidebar()"></div>
+
+    <nav class="top-nav" id="topNav">
+        <button class="hamburger-btn" id="hamburgerBtn" onclick="toggleMobileSidebar()" aria-label="Toggle menu">
+            <span class="hamburger-line"></span>
+            <span class="hamburger-line"></span>
+            <span class="hamburger-line"></span>
+        </button>
+
+        <div class="logo">
+            <div class="logo-icon">💎</div>
+            <span>CrystalERP</span>
+        </div>
+
+        <div class="nav-links">
+            <a href="#" class="nav-link active" onclick="switchModule('dashboard')">Dashboard</a>
+            <a href="#" class="nav-link" onclick="switchModule('inventory')">Inventory</a>
+            <a href="#" class="nav-link" onclick="switchModule('pending')">Pending</a>
+            <a href="#" class="nav-link" onclick="switchModule('pricelab')">Price Lab</a>
+            <a href="#" class="nav-link" onclick="switchModule('finance')">Finance</a>
+            <a href="#" class="nav-link" onclick="switchModule('analytics')">Analytics</a>
+        </div>
+
+        <div class="nav-actions">
+            <button class="btn btn-primary" onclick="openModal('addItem')">
+                + Add Item
+            </button>
+            <button class="theme-toggle" onclick="toggleTheme()" id="themeToggle">
+                ☀️
+            </button>
+            <div class="user-avatar" title="Admin">A</div>
+        </div>
+    </nav>
+
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-section">
+            <div class="sidebar-title">Main</div>
+            <a class="sidebar-item active" onclick="switchModule('dashboard')">
+                <span class="sidebar-icon">📊</span>
+                <span>Dashboard</span>
+            </a>
+            <a class="sidebar-item" onclick="switchModule('inventory')">
+                <span class="sidebar-icon">📦</span>
+                <span>Inventory</span>
+            </a>
+            <a class="sidebar-item" onclick="switchModule('pending')">
+                <span class="sidebar-icon">⏱️</span>
+                <span>Pending Works</span>
+            </a>
+        </div>
+
+        <div class="sidebar-section">
+            <div class="sidebar-title">Intelligence</div>
+            <a class="sidebar-item" onclick="switchModule('pricelab')">
+                <span class="sidebar-icon">🧪</span>
+                <span>Price Lab</span>
+            </a>
+            <a class="sidebar-item" onclick="switchModule('finance')">
+                <span class="sidebar-icon">💰</span>
+                <span>Budget & Finance</span>
+            </a>
+            <a class="sidebar-item" onclick="switchModule('analytics')">
+                <span class="sidebar-icon">📈</span>
+                <span>Analytics</span>
+            </a>
+        </div>
+
+        <div class="sidebar-section">
+            <div class="sidebar-title">Tools</div>
+            <a class="sidebar-item" onclick="switchModule('import')">
+                <span class="sidebar-icon">📥</span>
+                <span>Import Center</span>
+            </a>
+            <a class="sidebar-item" onclick="openModal('settings')">
+                <span class="sidebar-icon">⚙️</span>
+                <span>Settings</span>
+            </a>
+        </div>
+    </aside>
+
+    <!-- Bottom Nav Bar (mobile only) -->
+    <nav class="bottom-nav" id="bottomNav">
+        <button class="bottom-nav-item active" id="bnav-dashboard" onclick="switchModule('dashboard'); setBottomNav('dashboard')">
+            <span class="bnav-icon">📊</span>
+            <span>Dashboard</span>
+        </button>
+        <button class="bottom-nav-item" id="bnav-inventory" onclick="switchModule('inventory'); setBottomNav('inventory')">
+            <span class="bnav-icon">📦</span>
+            <span>Inventory</span>
+        </button>
+        <button class="bottom-nav-item" id="bnav-add" onclick="openModal('addItem')">
+            <span class="bnav-icon" style="background:linear-gradient(135deg,var(--crystal-mint),var(--crystal-teal));border-radius:50%;width:44px;height:44px;display:flex;align-items:center;justify-content:center;color:white;font-size:1.4rem;box-shadow:0 4px 16px rgba(78,205,196,0.4);">+</span>
+            <span>Add</span>
+        </button>
+        <button class="bottom-nav-item" id="bnav-pricelab" onclick="switchModule('pricelab'); setBottomNav('pricelab')">
+            <span class="bnav-icon">🧪</span>
+            <span>Price Lab</span>
+        </button>
+        <button class="bottom-nav-item" id="bnav-more" onclick="toggleMobileSidebar()">
+            <span class="bnav-icon">☰</span>
+            <span>More</span>
+        </button>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Dashboard Module -->
+        <section id="dashboard" class="content-section active">
+            <div class="page-header">
+                <h1 class="page-title">Dashboard</h1>
+                <p class="page-subtitle">Business snapshot at a glance</p>
+            </div>
+
+            <!-- Metric Cards -->
+            <div class="crystal-grid">
+                <div class="crystal-card">
+                    <div class="card-header">
+                        <span class="card-label">Total Items</span>
+                        <div class="card-icon">📦</div>
+                    </div>
+                    <div class="card-value" id="totalItems">0</div>
+                    <div class="card-change positive">
+                        <span>↑ 12%</span>
+                        <span style="color: var(--text-tertiary)">from last month</span>
+                    </div>
+                </div>
+
+                <div class="crystal-card">
+                    <div class="card-header">
+                        <span class="card-label">Total IN (Month)</span>
+                        <div class="card-icon">⬇️</div>
+                    </div>
+                    <div class="card-value" id="totalIn">0</div>
+                    <div class="card-change positive">
+                        <span>+25 items</span>
+                    </div>
+                </div>
+
+                <div class="crystal-card">
+                    <div class="card-header">
+                        <span class="card-label">Total OUT (Month)</span>
+                        <div class="card-icon">⬆️</div>
+                    </div>
+                    <div class="card-value" id="totalOut">0</div>
+                    <div class="card-change">
+                        <span>18 items</span>
+                    </div>
+                </div>
+
+                <div class="crystal-card">
+                    <div class="card-header">
+                        <span class="card-label">Stock Value</span>
+                        <div class="card-icon">💎</div>
+                    </div>
+                    <div class="card-value" id="stockValue">₹0</div>
+                    <div class="card-change positive">
+                        <span>↑ 8.5%</span>
+                    </div>
+                </div>
+
+                <div class="crystal-card">
+                    <div class="card-header">
+                        <span class="card-label">Total Revenue</span>
+                        <div class="card-icon">💰</div>
+                    </div>
+                    <div class="card-value" id="totalRevenue">₹0</div>
+                    <div class="card-change positive">
+                        <span>↑ 15.2%</span>
+                    </div>
+                </div>
+
+                <div class="crystal-card">
+                    <div class="card-header">
+                        <span class="card-label">Net Profit</span>
+                        <div class="card-icon">📈</div>
+                    </div>
+                    <div class="card-value" id="netProfit">₹0</div>
+                    <div class="card-change positive">
+                        <span>Margin: <span id="profitMargin">0</span>%</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Charts -->
+            <div class="crystal-grid" style="grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));">
+                <div class="chart-container">
+                    <div class="chart-header">
+                        <h3 class="chart-title">IN vs OUT</h3>
+                    </div>
+                    <canvas id="inOutChart" style="max-height: 300px;"></canvas>
+                </div>
+
+                <div class="chart-container">
+                    <div class="chart-header">
+                        <h3 class="chart-title">Revenue vs Cost</h3>
+                    </div>
+                    <canvas id="revenueCostChart" style="max-height: 300px;"></canvas>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- Inventory Module -->
+        <section id="inventory" class="content-section">
+            <div class="page-header">
+                <h1 class="page-title">Inventory Intelligence</h1>
+                <p class="page-subtitle">Comprehensive stock management and analytics</p>
+            </div>
+
+            <div class="table-container">
+                <div style="padding: var(--spacing-lg); border-bottom: 1px solid var(--crystal-border); display: flex; gap: var(--spacing-sm); flex-wrap: wrap; align-items: center;">
+                    <input type="text" class="form-input" placeholder="Search by item or SKU..." style="flex: 1; min-width: 220px;" id="inventorySearch" onkeyup="filterInventory()">
+                    <select class="form-select" style="width: 180px;" id="categoryFilter" onchange="filterInventory()">
+                        <option value="">All Categories</option>
+                    </select>
+                    <div class="status-filter-group">
+                        <button class="status-filter-btn active" data-status="active" onclick="setStatusFilter('active', this)">Active</button>
+                        <button class="status-filter-btn" data-status="archived" onclick="setStatusFilter('archived', this)">Archived</button>
+                        <button class="status-filter-btn" data-status="unlisted" onclick="setStatusFilter('unlisted', this)">Unlisted</button>
+                        <button class="status-filter-btn" data-status="all" onclick="setStatusFilter('all', this)">All</button>
+                    </div>
+                    <span class="selection-chip" id="selectionChip">✓ <span id="selectionCount">0</span> selected</span>
+                    <button class="delete-selected-btn" id="deleteSelectedBtn" onclick="deleteSelectedRows()">🗑️ Delete Selected</button>
+                    <button class="btn btn-primary" onclick="openModal('addItem')">+ Add Item</button>
+                </div>
+
+                <!-- Stock Summary Bar -->
+                <div class="stock-summary-bar" id="stockSummaryBar">
+                    <div class="stock-summary-item">
+                        <span class="stock-summary-label">Total Items:</span>
+                        <span class="stock-summary-value" id="invTotalItems">0</span>
+                    </div>
+                    <div class="stock-summary-item">
+                        <span class="stock-summary-label">Total Pieces in Stock:</span>
+                        <span class="stock-summary-value" id="invTotalPieces">0</span>
+                    </div>
+                    <div class="stock-summary-item">
+                        <span class="stock-summary-label">Total Stock Value:</span>
+                        <span class="stock-summary-value" id="invTotalValue">₹0</span>
+                    </div>
+                    <div class="stock-summary-item">
+                        <span class="stock-summary-label">Low Stock:</span>
+                        <span class="stock-summary-value" id="invLowStock" style="color: var(--warning);">0</span>
+                    </div>
+                    <div class="stock-summary-item">
+                        <span class="stock-summary-label">Out of Stock:</span>
+                        <span class="stock-summary-value" id="invOutStock" style="color: var(--danger);">0</span>
+                    </div>
+                </div>
+
+                <div class="table-scroll-wrap">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th style="width:36px; padding-left:1.25rem;">
+                                <input type="checkbox" id="selectAllCheckbox" onchange="toggleSelectAll(this)" style="width:16px;height:16px;cursor:pointer;accent-color:var(--crystal-teal);">
+                            </th>
+                            <th style="min-width:180px;">Item</th>
+                            <th style="min-width:110px;">SKU</th>
+                            <th style="min-width:90px;">Stock</th>
+                            <th style="min-width:110px;">Cost Price</th>
+                            <th style="min-width:120px;">Selling Price</th>
+                            <th style="min-width:115px;">Stock Value</th>
+                            <th style="min-width:105px;">Visibility</th>
+                            <th style="min-width:110px;">Status</th>
+                            <th style="min-width:260px; text-align:center;">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="inventoryTableBody">
+                    </tbody>
+                </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- Pending Works Module -->
+        <section id="pending" class="content-section">
+            <div class="page-header">
+                <h1 class="page-title">Pending Works</h1>
+                <p class="page-subtitle">Track custom orders and repairs</p>
+            </div>
+
+            <div class="table-container">
+                <div style="padding: var(--spacing-lg); border-bottom: 1px solid var(--crystal-border);">
+                    <button class="btn btn-primary" onclick="openModal('addPending')">+ Add Pending Work</button>
+                </div>
+
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Work ID</th>
+                            <th>Customer</th>
+                            <th>Description</th>
+                            <th>Due Date</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="pendingTableBody">
+                        <tr>
+                            <td colspan="6" style="text-align: center; padding: 3rem; color: var(--text-tertiary);">
+                                No pending works
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Price Lab Module -->
+        <section id="pricelab" class="content-section">
+            <div class="page-header">
+                <h1 class="page-title">Price Lab</h1>
+                <p class="page-subtitle">Smart pricing recommendations</p>
+            </div>
+
+            <div class="crystal-grid" style="grid-template-columns: 1fr 1fr;">
+                <div class="chart-container">
+                    <h3 style="margin-bottom: var(--spacing-lg);">Price Calculator</h3>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Select Item</label>
+                        <select class="form-select" id="pricingItem" onchange="updatePricing()">
+                            <option value="">Choose an item...</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Cost Price</label>
+                        <input type="number" class="form-input" id="pricingCost" readonly>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Desired Profit Margin: <span id="profitPercentage">30</span>%</label>
+                        <input type="range" class="price-slider" min="10" max="100" value="30" id="profitSlider" oninput="updateProfitMargin()">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Pricing Strategy</label>
+                        <select class="form-select" id="pricingStrategy" onchange="updatePricing()">
+                            <option value="standard">Standard</option>
+                            <option value="premium">High-Demand Premium</option>
+                            <option value="clearance">Clearance</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="chart-container">
+                    <h3 style="margin-bottom: var(--spacing-lg);">Recommendations</h3>
+                    
+                    <div class="crystal-card" style="margin-bottom: var(--spacing-md);">
+                        <div class="card-label">Suggested Selling Price</div>
+                        <div class="card-value" id="suggestedPrice">₹0</div>
+                        <div class="card-change" id="pricingSignal">
+                            <span class="badge badge-primary">Optimal</span>
+                        </div>
+                    </div>
+
+                    <div class="crystal-card">
+                        <div class="card-label">Profit Per Unit</div>
+                        <div class="card-value" style="font-size: 2rem;" id="profitPerUnit">₹0</div>
+                        <div class="card-change">
+                            <span>Margin: <span id="calculatedMargin">0</span>%</span>
+                        </div>
+                    </div>
+
+                    <div style="margin-top: var(--spacing-lg);">
+                        <button class="btn btn-primary" onclick="applyPricing()" style="width: 100%;">Apply Price</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="insights-panel">
+                <h3 style="margin-bottom: var(--spacing-lg);">Pricing Insights</h3>
+                <div id="pricingInsights">
+                    <div class="insight-item">
+                        <div class="insight-icon">💡</div>
+                        <div class="insight-content">
+                            <h4>Select an item to see pricing insights</h4>
+                            <p>Get intelligent recommendations based on demand, stock levels, and market conditions.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Finance Module -->
+        <section id="finance" class="content-section">
+            <div class="page-header">
+                <h1 class="page-title">Budget & Finance</h1>
+                <p class="page-subtitle">Financial planning and analysis</p>
+            </div>
+
+            <div class="profit-loss-card" style="margin-bottom: var(--spacing-xl);">
+                <div class="profit-loss-label">Business Result</div>
+                <div class="profit-loss-value profit" id="businessResult">PROFIT</div>
+                <div class="profit-loss-amount" id="businessResultAmount">₹0</div>
+            </div>
+
+            <div class="crystal-grid">
+                <div class="crystal-card">
+                    <div class="card-header">
+                        <span class="card-label">Total Cost</span>
+                        <div class="card-icon">💸</div>
+                    </div>
+                    <div class="card-value" id="financeTotalCost">₹0</div>
+                </div>
+
+                <div class="crystal-card">
+                    <div class="card-header">
+                        <span class="card-label">Total Revenue</span>
+                        <div class="card-icon">💰</div>
+                    </div>
+                    <div class="card-value" id="financeTotalRevenue">₹0</div>
+                </div>
+
+                <div class="crystal-card">
+                    <div class="card-header">
+                        <span class="card-label">Net Profit</span>
+                        <div class="card-icon">📊</div>
+                    </div>
+                    <div class="card-value" id="financeNetProfit">₹0</div>
+                </div>
+
+                <div class="crystal-card">
+                    <div class="card-header">
+                        <span class="card-label">Profit Margin</span>
+                        <div class="card-icon">📈</div>
+                    </div>
+                    <div class="card-value" id="financeProfitMargin">0%</div>
+                </div>
+            </div>
+
+            <div class="chart-container">
+                <div class="chart-header">
+                    <h3 class="chart-title">Financial Overview</h3>
+                </div>
+                <canvas id="financeChart" style="max-height: 400px;"></canvas>
+            </div>
+        </section>
+
+        <!-- Analytics Module -->
+        <section id="analytics" class="content-section">
+            <div class="page-header">
+                <h1 class="page-title">Analytics & Reports</h1>
+                <p class="page-subtitle">Deep insights into your business</p>
+            </div>
+
+            <div class="insights-panel">
+                <h3 style="margin-bottom: var(--spacing-lg);">Key Insights</h3>
+                <div id="analyticsInsights">
+                    <div class="insight-item">
+                        <div class="insight-icon">🏆</div>
+                        <div class="insight-content">
+                            <h4>Top Performing Items</h4>
+                            <p id="topItems">No data available yet</p>
+                        </div>
+                    </div>
+
+                    <div class="insight-item">
+                        <div class="insight-icon">⚠️</div>
+                        <div class="insight-content">
+                            <h4>Low Stock Alert</h4>
+                            <p id="lowStockAlert">All items are well-stocked</p>
+                        </div>
+                    </div>
+
+                    <div class="insight-item">
+                        <div class="insight-icon">📊</div>
+                        <div class="insight-content">
+                            <h4>Demand Trend</h4>
+                            <p id="demandTrend">Steady demand across categories</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="crystal-grid" style="grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));">
+                <div class="chart-container">
+                    <div class="chart-header">
+                        <h3 class="chart-title">Top Categories</h3>
+                    </div>
+                    <canvas id="categoryChart"></canvas>
+                </div>
+
+                <div class="chart-container">
+                    <div class="chart-header">
+                        <h3 class="chart-title">Stock Movement</h3>
+                    </div>
+                    <canvas id="movementChart"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <!-- Import Center Module -->
+        <section id="import" class="content-section">
+            <div class="page-header">
+                <h1 class="page-title">Import Center</h1>
+                <p class="page-subtitle">Bulk data import via Excel, CSV, or drag & drop</p>
+            </div>
+
+            <div class="chart-container">
+                <h3 style="margin-bottom: var(--spacing-lg);">📊 Upload Excel / CSV Data</h3>
+
+                <div class="import-zone" id="importZone" onclick="document.getElementById('fileUpload').click()">
+                    <div class="import-icon">📤</div>
+                    <h4>Drag & Drop Excel or CSV Here</h4>
+                    <p style="color: var(--text-tertiary); margin: var(--spacing-sm) 0;">or click to browse</p>
+                    <p style="font-size: 0.875rem; color: var(--text-tertiary);">Supports: .xlsx, .xls, .csv</p>
+                    <input type="file" id="fileUpload" accept=".csv,.xlsx,.xls" style="display: none;" onchange="handleMainImport(event)">
+                </div>
+
+                <div style="margin-top: var(--spacing-md); padding: 1rem; background: rgba(78,205,196,0.04); border-radius: 12px; border: 1px solid var(--crystal-border); font-size: 0.875rem; color: var(--text-secondary);">
+                    💡 <strong>Quick tip:</strong> Your sheet columns should include headers like <em>Name, SKU, Category, Cost Price, Selling Price, Stock</em>. Column mapping is done automatically.
+                    <br>Or use <strong>+ Add Item → Import Excel tab</strong> for full column control.
+                </div>
+
+                <div id="importPreview" style="margin-top: var(--spacing-lg);"></div>
+            </div>
+
+            <div class="table-container" style="margin-top: var(--spacing-xl);">
+                <div style="padding: var(--spacing-lg); border-bottom: 1px solid var(--crystal-border);">
+                    <h3>📋 Import History</h3>
+                </div>
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>File</th>
+                            <th>Type</th>
+                            <th>Records</th>
+                            <th>Date</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="importHistoryBody">
+                        <tr>
+                            <td colspan="5" style="text-align: center; padding: 2rem; color: var(--text-tertiary);">
+                                No imports yet
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <!-- Add Item Modal -->
+    <div class="modal" id="addItemModal">
+        <div class="modal-content" style="max-width: 680px;">
+            <div class="modal-header">
+                <h2 class="modal-title">Add New Item</h2>
+                <button class="close-btn" onclick="closeModal('addItemModal')">✕</button>
+            </div>
+
+            <!-- Tabs -->
+            <div class="modal-tabs">
+                <button class="modal-tab active" onclick="switchAddTab('manual', this)">✏️ Manual Entry</button>
+                <button class="modal-tab" onclick="switchAddTab('excel', this)">📊 Import Excel</button>
+            </div>
+
+            <!-- MANUAL ENTRY TAB -->
+            <div class="modal-tab-content active" id="tab-manual">
+                <form id="addItemForm" onsubmit="saveItem(event)">
+
+                    <!-- Image Upload -->
+                    <div class="form-group">
+                        <label class="form-label">Product Image</label>
+                        <div class="image-upload-area" id="imageUploadArea" onclick="document.getElementById('itemImageInput').click()">
+                            <div class="upload-placeholder" id="imgPlaceholder">
+                                <span class="upload-icon">🖼️</span>
+                                <div class="upload-text">Click to upload product image<br><small>JPG, PNG, WEBP — max 5MB</small></div>
+                            </div>
+                            <img id="itemImagePreview" class="item-image-preview" style="display:none;" alt="Product preview">
+                            <button type="button" class="image-remove-btn" id="imgRemoveBtn" style="display:none;" onclick="removeItemImage(event)">✕</button>
+                        </div>
+                        <input type="file" id="itemImageInput" accept="image/*" style="display:none;" onchange="handleItemImageUpload(event)">
+                    </div>
+
+                    <div class="crystal-grid" style="grid-template-columns: 1fr 1fr;">
+                        <div class="form-group">
+                            <label class="form-label">Item Name</label>
+                            <input type="text" class="form-input" id="itemName" required placeholder="e.g. Gold Ring">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">SKU</label>
+                            <input type="text" class="form-input" id="itemSku" required placeholder="e.g. GR-001">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Category</label>
+                        <select class="form-select" id="itemCategory" required>
+                            <option value="">Select category...</option>
+                            <option value="Electronics">Electronics</option>
+                            <option value="Jewelry">Jewelry</option>
+                            <option value="Clothing">Clothing</option>
+                            <option value="Accessories">Accessories</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+
+                    <div class="crystal-grid" style="grid-template-columns: 1fr 1fr;">
+                        <div class="form-group">
+                            <label class="form-label">Cost Price (₹)</label>
+                            <input type="number" class="form-input" id="itemCost" step="0.01" required placeholder="0.00">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Selling Price (₹)</label>
+                            <input type="number" class="form-input" id="itemPrice" step="0.01" required placeholder="0.00">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Opening Stock (Pieces)</label>
+                        <input type="number" class="form-input" id="itemStock" value="0" min="0" required>
+                    </div>
+
+                    <div style="display: flex; gap: var(--spacing-sm); margin-top: var(--spacing-lg);">
+                        <button type="submit" class="btn btn-primary" style="flex: 1;">💾 Save Item</button>
+                        <button type="button" class="btn btn-ghost" onclick="closeModal('addItemModal')">Cancel</button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- EXCEL IMPORT TAB -->
+            <div class="modal-tab-content" id="tab-excel">
+                <div class="excel-upload-zone" id="excelDropZone" onclick="document.getElementById('excelFileInput').click()">
+                    <div style="font-size: 3rem; margin-bottom: 0.75rem;">📊</div>
+                    <h4 style="margin-bottom: 0.5rem; color: var(--text-primary);">Drop Excel / CSV File Here</h4>
+                    <p style="color: var(--text-tertiary); margin-bottom: 0.5rem;">or click to browse</p>
+                    <p style="font-size: 0.8125rem; color: var(--text-tertiary);">Supports: .xlsx, .xls, .csv</p>
+                    <input type="file" id="excelFileInput" accept=".xlsx,.xls,.csv" style="display:none;" onchange="handleExcelUpload(event)">
+                </div>
+
+                <!-- Template hint -->
+                <div style="padding: 0.875rem 1rem; background: rgba(78,205,196,0.05); border-radius: 12px; border: 1px solid var(--crystal-border); margin-bottom: var(--spacing-md); font-size: 0.875rem; color: var(--text-secondary);">
+                    💡 <strong>Tip:</strong> Your Excel sheet should have columns like: <em>Name, SKU, Category, Cost Price, Selling Price, Stock</em> (column names are auto-detected).
+                </div>
+
+                <div id="excelPreviewArea" style="display:none;">
+                    <!-- Stats bar -->
+                    <div class="import-stats-bar" id="excelStatsBar"></div>
+
+                    <!-- Column Mapping -->
+                    <div style="margin-bottom: var(--spacing-md);">
+                        <h4 style="margin-bottom: var(--spacing-sm); font-size: 1rem; color: var(--text-primary);">🔗 Column Mapping</h4>
+                        <p style="font-size: 0.8125rem; color: var(--text-tertiary); margin-bottom: var(--spacing-sm);">Match your sheet columns to inventory fields:</p>
+                        <div class="column-mapping" id="columnMappingGrid"></div>
+                    </div>
+
+                    <!-- Data Preview -->
+                    <div style="margin-bottom: var(--spacing-md);">
+                        <h4 style="margin-bottom: var(--spacing-sm); font-size: 1rem; color: var(--text-primary);">👁️ Data Preview (first 5 rows)</h4>
+                        <div style="overflow-x: auto; border-radius: 12px; border: 1px solid var(--crystal-border);">
+                            <table class="excel-preview-table" id="excelPreviewTable"></table>
+                        </div>
+                    </div>
+
+                    <div style="display: flex; gap: var(--spacing-sm);">
+                        <button class="btn btn-primary" style="flex:1;" onclick="confirmExcelImport()">✅ Import All to Inventory</button>
+                        <button class="btn btn-ghost" onclick="resetExcelUpload()">🔄 Reset</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script>
+        // Data Management
+        let inventory = JSON.parse(localStorage.getItem('crystalInventory')) || [];
+        let pendingWorks = JSON.parse(localStorage.getItem('crystalPending')) || [];
+        let transactions = JSON.parse(localStorage.getItem('crystalTransactions')) || [];
+        let importHistory = JSON.parse(localStorage.getItem('crystalImports')) || [];
+        let currentItemImage = null;
+
+        // Charts
+        let inOutChart, revenueCostChart, financeChart, categoryChart, movementChart;
+
+        // Initialize
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                document.getElementById('loadingScreen').classList.add('hidden');
+            }, 1200);
+
+            updateDashboard();
+            renderInventory();
+            initializeCharts();
+            populatePricingItems();
+            
+            // Scroll effect
+            window.addEventListener('scroll', () => {
+                const nav = document.getElementById('topNav');
+                if (window.scrollY > 10) {
+                    nav.classList.add('scrolled');
+                } else {
+                    nav.classList.remove('scrolled');
+                }
+            });
+
+            // Drag and drop setup
+            setupDragDrop();
+        });
+
+        // Mobile Sidebar
+        function toggleMobileSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('sidebarOverlay');
+            const btn = document.getElementById('hamburgerBtn');
+            const isOpen = sidebar.classList.contains('mobile-open');
+            if (isOpen) {
+                closeMobileSidebar();
+            } else {
+                sidebar.classList.add('mobile-open');
+                overlay.classList.add('show');
+                btn.classList.add('open');
+                document.body.style.overflow = 'hidden';
+            }
+        }
+
+        function closeMobileSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('sidebarOverlay');
+            const btn = document.getElementById('hamburgerBtn');
+            sidebar.classList.remove('mobile-open');
+            overlay.classList.remove('show');
+            btn.classList.remove('open');
+            document.body.style.overflow = '';
+        }
+
+        function setBottomNav(module) {
+            document.querySelectorAll('.bottom-nav-item').forEach(b => b.classList.remove('active'));
+            const target = document.getElementById('bnav-' + module);
+            if (target) target.classList.add('active');
+        }
+
+        // Module Switching
+        function switchModule(moduleName) {
+            // Hide all sections
+            document.querySelectorAll('.content-section').forEach(section => {
+                section.classList.remove('active');
+            });
+
+            // Show selected section
+            document.getElementById(moduleName).classList.add('active');
+
+            // Update navigation
+            document.querySelectorAll('.nav-link, .sidebar-item').forEach(link => {
+                link.classList.remove('active');
+            });
+
+            // Close mobile sidebar on module switch
+            closeMobileSidebar();
+
+            // Sync bottom nav
+            setBottomNav(moduleName);
+
+            // Update specific module
+            if (moduleName === 'analytics') {
+                updateAnalytics();
+            } else if (moduleName === 'finance') {
+                updateFinance();
+            }
+        }
+
+        // Update Dashboard
+        function updateDashboard() {
+            const totalItems = inventory.length;
+            const totalIn = inventory.reduce((sum, item) => sum + (item.totalIn || 0), 0);
+            const totalOut = inventory.reduce((sum, item) => sum + (item.totalOut || 0), 0);
+            const stockValue = inventory.reduce((sum, item) => sum + (item.stock * item.cost), 0);
+            const totalRevenue = inventory.reduce((sum, item) => sum + (item.totalOut || 0) * item.sellingPrice, 0);
+            const totalCost = inventory.reduce((sum, item) => sum + (item.totalOut || 0) * item.cost, 0);
+            const netProfit = totalRevenue - totalCost;
+            const profitMargin = totalRevenue > 0 ? ((netProfit / totalRevenue) * 100).toFixed(1) : 0;
+
+            document.getElementById('totalItems').textContent = totalItems;
+            document.getElementById('totalIn').textContent = totalIn;
+            document.getElementById('totalOut').textContent = totalOut;
+            document.getElementById('stockValue').textContent = `₹${stockValue.toLocaleString('en-IN')}`;
+            document.getElementById('totalRevenue').textContent = `₹${totalRevenue.toLocaleString('en-IN')}`;
+            document.getElementById('netProfit').textContent = `₹${netProfit.toLocaleString('en-IN')}`;
+            document.getElementById('profitMargin').textContent = profitMargin;
+
+            updateCharts();
+        }
+
+        // Get Stock Status
+        function getStockStatus(stock) {
+            if (stock === 0) return '<span class="badge badge-danger">Out of Stock</span>';
+            if (stock < 10) return '<span class="badge badge-warning">Low Stock</span>';
+            return '<span class="badge badge-success">In Stock</span>';
+        }
+
+        // Initialize Charts
+        function initializeCharts() {
+            // IN vs OUT Chart
+            const inOutCtx = document.getElementById('inOutChart');
+            inOutChart = new Chart(inOutCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['IN', 'OUT'],
+                    datasets: [{
+                        data: [0, 0],
+                        backgroundColor: ['#4ECDC4', '#2FB5AC'],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        }
+                    }
+                }
+            });
+
+            // Revenue vs Cost Chart
+            const revenueCtx = document.getElementById('revenueCostChart');
+            revenueCostChart = new Chart(revenueCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['Cost', 'Revenue', 'Profit'],
+                    datasets: [{
+                        data: [0, 0, 0],
+                        backgroundColor: ['#EF4444', '#4ECDC4', '#10B981'],
+                        borderRadius: 8
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true
+                        }
+                    }
+                }
+            });
+
+            // Finance Chart
+            const financeCtx = document.getElementById('financeChart');
+            financeChart = new Chart(financeCtx, {
+                type: 'line',
+                data: {
+                    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+                    datasets: [{
+                        label: 'Revenue',
+                        data: [0, 0, 0, 0, 0, 0],
+                        borderColor: '#4ECDC4',
+                        backgroundColor: 'rgba(78, 205, 196, 0.1)',
+                        tension: 0.4,
+                        fill: true
+                    }, {
+                        label: 'Cost',
+                        data: [0, 0, 0, 0, 0, 0],
+                        borderColor: '#EF4444',
+                        backgroundColor: 'rgba(239, 68, 68, 0.1)',
+                        tension: 0.4,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true
+                        }
+                    }
+                }
+            });
+
+            // Category Chart
+            const categoryCtx = document.getElementById('categoryChart');
+            categoryChart = new Chart(categoryCtx, {
+                type: 'pie',
+                data: {
+                    labels: [],
+                    datasets: [{
+                        data: [],
+                        backgroundColor: ['#4ECDC4', '#2FB5AC', '#F59E0B', '#10B981', '#6366F1']
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        }
+                    }
+                }
+            });
+
+            // Movement Chart
+            const movementCtx = document.getElementById('movementChart');
+            movementChart = new Chart(movementCtx, {
+                type: 'bar',
+                data: {
+                    labels: [],
+                    datasets: [{
+                        label: 'Fast Moving',
+                        data: [],
+                        backgroundColor: '#10B981'
+                    }, {
+                        label: 'Slow Moving',
+                        data: [],
+                        backgroundColor: '#F59E0B'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        }
+                    }
+                }
+            });
+        }
+
+        // Update Charts
+        function updateCharts() {
+            const totalIn = inventory.reduce((sum, item) => sum + (item.totalIn || 0), 0);
+            const totalOut = inventory.reduce((sum, item) => sum + (item.totalOut || 0), 0);
+            const totalRevenue = inventory.reduce((sum, item) => sum + (item.totalOut || 0) * item.sellingPrice, 0);
+            const totalCost = inventory.reduce((sum, item) => sum + (item.totalOut || 0) * item.cost, 0);
+            const netProfit = totalRevenue - totalCost;
+
+            // Update IN vs OUT
+            inOutChart.data.datasets[0].data = [totalIn, totalOut];
+            inOutChart.update();
+
+            // Update Revenue vs Cost
+            revenueCostChart.data.datasets[0].data = [totalCost, totalRevenue, netProfit];
+            revenueCostChart.update();
+
+            // Update Category Chart
+            const categories = {};
+            inventory.forEach(item => {
+                categories[item.category] = (categories[item.category] || 0) + item.stock;
+            });
+            categoryChart.data.labels = Object.keys(categories);
+            categoryChart.data.datasets[0].data = Object.values(categories);
+            categoryChart.update();
+        }
+
+        // Render Inventory
+        // =============================================
+        //  INVENTORY RENDERING — compact with img+name
+        // =============================================
+        let selectedSkus = new Set();
+        let currentStatusFilter = 'active';
+
+        function setStatusFilter(status, btn) {
+            currentStatusFilter = status;
+            document.querySelectorAll('.status-filter-btn').forEach(b => b.classList.remove('active'));
+            if (btn) btn.classList.add('active');
+            filterInventory();
+        }
+
+        function buildItemCell(item) {
+            const imgHtml = item.image
+                ? `<img src="${item.image}" class="inv-thumb" alt="${item.name}">`
+                : `<div class="inv-no-img">📦</div>`;
+            return `
+                <div class="item-cell">
+                    ${imgHtml}
+                    <div class="item-name-block">
+                        <span class="item-name-main">${item.name}</span>
+                        <span class="item-name-cat">${item.category}</span>
+                    </div>
+                </div>`;
+        }
+
+        function buildInventoryRow(item) {
+            const isSelected = selectedSkus.has(item.sku);
+            const margin = item.sellingPrice > 0 ? (((item.sellingPrice - item.cost) / item.sellingPrice) * 100).toFixed(0) : 0;
+            const vis = item.visibility || 'active';
+            let visBadge = '';
+            if (vis === 'archived') visBadge = '<span class="badge badge-archived">Archived</span>';
+            else if (vis === 'unlisted') visBadge = '<span class="badge badge-unlisted">Unlisted</span>';
+            else visBadge = '<span class="badge badge-success">Active</span>';
+            
+            // Add animation class if just added
+            const extraClass = item._justAdded ? 'just-added' : '';
+            
+            return `
+                <tr data-sku="${item.sku}" class="${isSelected ? 'selected' : ''} ${extraClass}" onclick="toggleRowSelect(this, '${item.sku}')">
+                    <td style="padding-left:1.25rem;" onclick="event.stopPropagation()">
+                        <input type="checkbox" class="row-checkbox" data-sku="${item.sku}" ${isSelected ? 'checked' : ''}
+                            onchange="handleCheckboxChange(this, '${item.sku}')"
+                            style="width:16px;height:16px;cursor:pointer;accent-color:var(--crystal-teal);">
+                    </td>
+                    <td>${buildItemCell(item)}</td>
+                    <td><code style="font-size:0.8rem; background:rgba(78,205,196,0.08); padding:2px 8px; border-radius:6px; color:var(--crystal-teal); font-weight:600;">${item.sku}</code></td>
+                    <td>
+                        <div style="display:flex;align-items:center;gap:6px;">
+                            <strong style="font-size:1.05rem;">${item.stock}</strong>
+                            <span style="font-size:0.72rem;color:var(--text-tertiary);">pcs</span>
+                        </div>
+                    </td>
+                    <td>
+                        <div style="font-weight:600; color:var(--text-primary);">₹${item.cost.toLocaleString('en-IN')}</div>
+                        <div style="font-size:0.72rem;color:var(--text-tertiary);">cost</div>
+                    </td>
+                    <td>
+                        <div style="font-weight:600; color:var(--crystal-teal);">₹${item.sellingPrice.toLocaleString('en-IN')}</div>
+                        <div style="font-size:0.72rem;color:var(--text-tertiary);">${margin}% margin</div>
+                    </td>
+                    <td><strong>₹${(item.stock * item.cost).toLocaleString('en-IN')}</strong></td>
+                    <td>${visBadge}</td>
+                    <td>${getStockStatus(item.stock)}</td>
+                    <td style="white-space:nowrap;" onclick="event.stopPropagation()">
+                        <div class="row-actions-cell">
+                            <button class="row-edit-btn" onclick="openEditModal('${item.sku}')" title="Edit Item">✏️ Edit</button>
+                            <button class="row-adjust-btn" onclick="adjustStock('${item.sku}')" title="Adjust Stock">📊 Stock</button>
+                            <button class="row-delete-btn" onclick="deleteItem('${item.sku}')" title="Delete Item">🗑️ Delete</button>
+                            <button class="row-more-btn" onclick="openActionMenu(event, '${item.sku}')" title="More Actions">⋯</button>
+                        </div>
+                    </td>
+                </tr>`;
+        }
+
+        function renderInventory() {
+            const tbody = document.getElementById('inventoryTableBody');
+            const activeItems = inventory.filter(i => (i.visibility || 'active') === currentStatusFilter || currentStatusFilter === 'all');
+
+            if (inventory.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="10" style="text-align:center; padding:3rem; color:var(--text-tertiary);">No items in inventory. Click "+ Add Item" to get started.</td></tr>';
+                updateInventorySummary([]);
+                updateSelectionUI();
+                return;
+            }
+
+            tbody.innerHTML = activeItems.map(item => buildInventoryRow(item)).join('');
+
+            // Clean up animation flags after render
+            setTimeout(() => {
+                inventory.forEach(item => delete item._justAdded);
+            }, 1000);
+
+            // Populate category filter
+            const categories = [...new Set(inventory.map(item => item.category))];
+            const filter = document.getElementById('categoryFilter');
+            filter.innerHTML = '<option value="">All Categories</option>' +
+                categories.map(cat => `<option value="${cat}">${cat}</option>`).join('');
+
+            updateInventorySummary(activeItems);
+            updateSelectionUI();
+        }
+
+        // Flash success animation on table
+        function flashTableSuccess() {
+            const container = document.querySelector('.table-container');
+            if (container) {
+                container.classList.add('success-flash');
+                setTimeout(() => container.classList.remove('success-flash'), 500);
+            }
+        }
+
+        // Update inventory summary bar
+        function updateInventorySummary(items) {
+            document.getElementById('invTotalItems').textContent = items.length;
+            document.getElementById('invTotalPieces').textContent = items.reduce((s, i) => s + (i.stock || 0), 0).toLocaleString('en-IN');
+            document.getElementById('invTotalValue').textContent = '₹' + items.reduce((s, i) => s + (i.stock * i.cost), 0).toLocaleString('en-IN');
+            document.getElementById('invLowStock').textContent = items.filter(i => i.stock > 0 && i.stock < 10).length;
+            document.getElementById('invOutStock').textContent = items.filter(i => i.stock === 0).length;
+        }
+
+        // Filter Inventory
+        function filterInventory() {
+            const search = document.getElementById('inventorySearch').value.toLowerCase();
+            const category = document.getElementById('categoryFilter').value;
+
+            const base = inventory.filter(i => currentStatusFilter === 'all' || (i.visibility || 'active') === currentStatusFilter);
+            const filtered = base.filter(item => {
+                const matchesSearch = item.name.toLowerCase().includes(search) || item.sku.toLowerCase().includes(search);
+                const matchesCategory = !category || item.category === category;
+                return matchesSearch && matchesCategory;
+            });
+
+            const tbody = document.getElementById('inventoryTableBody');
+            if (filtered.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="10" style="text-align:center; padding:3rem; color:var(--text-tertiary);">No items match your search.</td></tr>';
+                updateInventorySummary(filtered);
+                return;
+            }
+
+            tbody.innerHTML = filtered.map(item => buildInventoryRow(item)).join('');
+            updateInventorySummary(filtered);
+        }
+
+        // =============================================
+        //  ROW SELECTION
+        // =============================================
+        function toggleRowSelect(row, sku) {
+            const cb = row.querySelector('.row-checkbox');
+            if (selectedSkus.has(sku)) {
+                selectedSkus.delete(sku);
+                row.classList.remove('selected');
+                if (cb) cb.checked = false;
+            } else {
+                selectedSkus.add(sku);
+                row.classList.add('selected');
+                if (cb) cb.checked = true;
+            }
+            updateSelectionUI();
+        }
+
+        function handleCheckboxChange(cb, sku) {
+            const row = cb.closest('tr');
+            if (cb.checked) {
+                selectedSkus.add(sku);
+                row.classList.add('selected');
+            } else {
+                selectedSkus.delete(sku);
+                row.classList.remove('selected');
+            }
+            updateSelectionUI();
+        }
+
+        function toggleSelectAll(masterCb) {
+            const rows = document.querySelectorAll('#inventoryTableBody tr[data-sku]');
+            rows.forEach(row => {
+                const sku = row.dataset.sku;
+                const cb = row.querySelector('.row-checkbox');
+                if (masterCb.checked) {
+                    selectedSkus.add(sku);
+                    row.classList.add('selected');
+                    if (cb) cb.checked = true;
+                } else {
+                    selectedSkus.delete(sku);
+                    row.classList.remove('selected');
+                    if (cb) cb.checked = false;
+                }
+            });
+            updateSelectionUI();
+        }
+
+        function updateSelectionUI() {
+            const count = selectedSkus.size;
+            const chip = document.getElementById('selectionChip');
+            const btn = document.getElementById('deleteSelectedBtn');
+            const countEl = document.getElementById('selectionCount');
+            const masterCb = document.getElementById('selectAllCheckbox');
+
+            if (count > 0) {
+                chip.classList.add('visible');
+                btn.classList.add('visible');
+                if (countEl) countEl.textContent = count;
+            } else {
+                chip.classList.remove('visible');
+                btn.classList.remove('visible');
+            }
+
+            // Sync master checkbox
+            const totalRows = document.querySelectorAll('#inventoryTableBody tr[data-sku]').length;
+            if (masterCb) {
+                masterCb.indeterminate = count > 0 && count < totalRows;
+                masterCb.checked = count > 0 && count === totalRows;
+            }
+        }
+
+        function deleteSelectedRows() {
+            if (selectedSkus.size === 0) return;
+            const count = selectedSkus.size;
+            if (!confirm(`Delete ${count} selected item${count > 1 ? 's' : ''}?`)) return;
+            
+            const rows = Array.from(document.querySelectorAll('.table tbody tr.selected'));
+            
+            // Step 1: slide all rows out simultaneously
+            rows.forEach((row, idx) => {
+                row.style.transition = `transform 220ms ${idx * 40}ms cubic-bezier(0.4,0,1,1), opacity 220ms ${idx * 40}ms ease, background 150ms`;
+                row.style.transform = 'translateX(60px)';
+                row.style.opacity = '0';
+                row.style.background = 'rgba(239,68,68,0.08)';
+                row.style.pointerEvents = 'none';
+            });
+
+            const totalSlide = 220 + (rows.length - 1) * 40;
+
+            setTimeout(() => {
+                // Step 2: collapse each row's height
+                rows.forEach(row => {
+                    const h = row.offsetHeight;
+                    row.style.transition = 'height 180ms cubic-bezier(0.4,0,0.2,1), padding 180ms, border 180ms';
+                    row.style.height = h + 'px';
+                    row.style.overflow = 'hidden';
+                    row.offsetHeight;
+                    row.style.height = '0';
+                    row.style.paddingTop = '0';
+                    row.style.paddingBottom = '0';
+                    Array.from(row.querySelectorAll('td')).forEach(td => {
+                        td.style.paddingTop = '0';
+                        td.style.paddingBottom = '0';
+                        td.style.border = 'none';
+                    });
+                });
+
+                setTimeout(() => {
+                    inventory = inventory.filter(i => !selectedSkus.has(i.sku));
+                    selectedSkus.clear();
+                    localStorage.setItem('crystalInventory', JSON.stringify(inventory));
+                    updateDashboard();
+                    renderInventory();
+                    populatePricingItems();
+                    flashTableSuccess();
+                    showNotification(`🗑️ Deleted ${count} item${count > 1 ? 's' : ''}!`, 'success');
+                }, 200);
+            }, totalSlide + 20);
+        }
+
+        // Save Item
+        function saveItem(event) {
+            event.preventDefault();
+
+            const item = {
+                name: document.getElementById('itemName').value,
+                sku: document.getElementById('itemSku').value,
+                category: document.getElementById('itemCategory').value,
+                cost: parseFloat(document.getElementById('itemCost').value),
+                sellingPrice: parseFloat(document.getElementById('itemPrice').value),
+                stock: parseInt(document.getElementById('itemStock').value),
+                totalIn: parseInt(document.getElementById('itemStock').value),
+                totalOut: 0,
+                dateAdded: new Date().toISOString(),
+                image: currentItemImage || null,
+                _justAdded: true  // Flag for animation
+            };
+
+            inventory.push(item);
+            localStorage.setItem('crystalInventory', JSON.stringify(inventory));
+
+            closeModal('addItemModal');
+            updateDashboard();
+            renderInventory();
+            populatePricingItems();
+            switchModule('inventory');
+            
+            // Scroll to new item and flash success
+            setTimeout(() => {
+                const newRow = document.querySelector(`tr[data-sku="${item.sku}"]`);
+                if (newRow) {
+                    newRow.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    flashTableSuccess();
+                }
+            }, 100);
+
+            showNotification('✅ Item added to Inventory!', 'success');
+
+            document.getElementById('addItemForm').reset();
+            removeItemImage(null);
+        }
+
+        // Adjust Stock with visual feedback
+        function adjustStock(sku) {
+            const item = inventory.find(i => i.sku === sku);
+            if (!item) return;
+
+            const action = prompt(`Current stock: ${item.stock}\n\nEnter:\n+ for IN (add stock)\n- for OUT (sell stock)\n\nExample: +10 or -5`);
+            if (!action) return;
+
+            const amount = parseInt(action);
+            if (isNaN(amount)) {
+                showNotification('Invalid input!', 'error');
+                return;
+            }
+
+            if (amount > 0) {
+                item.stock += amount;
+                item.totalIn = (item.totalIn || 0) + amount;
+            } else {
+                const absAmount = Math.abs(amount);
+                if (absAmount > item.stock) {
+                    showNotification('Not enough stock!', 'error');
+                    return;
+                }
+                item.stock -= absAmount;
+                item.totalOut = (item.totalOut || 0) + absAmount;
+            }
+
+            localStorage.setItem('crystalInventory', JSON.stringify(inventory));
+            
+            // Instant update with animation
+            const row = document.querySelector(`tr[data-sku="${sku}"]`);
+            if (row) {
+                row.classList.add('stock-adjusted');
+                setTimeout(() => row.classList.remove('stock-adjusted'), 300);
+            }
+
+            updateDashboard();
+            renderInventory();
+            showNotification(`📊 Stock ${amount > 0 ? 'increased' : 'decreased'} by ${Math.abs(amount)}!`, 'success');
+        }
+
+        // Delete Item with smooth collapse animation
+        function deleteItem(sku) {
+            if (!confirm('Delete this item?')) return;
+
+            const row = document.querySelector(`tr[data-sku="${sku}"]`);
+            if (row) {
+                // Step 1: slide row out to the right and fade
+                row.style.transition = 'transform 250ms cubic-bezier(0.4,0,1,1), opacity 250ms ease, background 250ms';
+                row.style.transform = 'translateX(60px)';
+                row.style.opacity = '0';
+                row.style.background = 'rgba(239,68,68,0.08)';
+                row.style.pointerEvents = 'none';
+
+                setTimeout(() => {
+                    // Step 2: collapse the row height so below rows move up
+                    const height = row.offsetHeight;
+                    row.style.transition = 'height 200ms cubic-bezier(0.4,0,0.2,1), padding 200ms, border 200ms';
+                    row.style.height = height + 'px';
+                    row.style.overflow = 'hidden';
+                    // Force reflow
+                    row.offsetHeight;
+                    row.style.height = '0';
+                    row.style.paddingTop = '0';
+                    row.style.paddingBottom = '0';
+                    // Also collapse inner tds
+                    Array.from(row.querySelectorAll('td')).forEach(td => {
+                        td.style.paddingTop = '0';
+                        td.style.paddingBottom = '0';
+                        td.style.border = 'none';
+                    });
+
+                    setTimeout(() => {
+                        inventory = inventory.filter(i => i.sku !== sku);
+                        localStorage.setItem('crystalInventory', JSON.stringify(inventory));
+                        updateDashboard();
+                        renderInventory();
+                        populatePricingItems();
+                        flashTableSuccess();
+                        showNotification('🗑️ Item deleted!', 'success');
+                    }, 220);
+                }, 260);
+            } else {
+                inventory = inventory.filter(i => i.sku !== sku);
+                localStorage.setItem('crystalInventory', JSON.stringify(inventory));
+                updateDashboard();
+                renderInventory();
+                populatePricingItems();
+                showNotification('Item deleted!', 'success');
+            }
+        }
+
+        // =============================================
+        //  ACTION MENU (Archive / Unlist / Delete etc.)
+        // =============================================
+        let _actionMenuSku = null;
+
+        function openActionMenu(event, sku) {
+            event.stopPropagation();
+            _actionMenuSku = sku;
+            const menu = document.getElementById('actionMenu');
+            const item = inventory.find(i => i.sku === sku);
+            const vis = item ? (item.visibility || 'active') : 'active';
+
+            // Update menu items based on current visibility
+            document.getElementById('menuArchive').style.display = vis === 'archived' ? 'none' : 'flex';
+            document.getElementById('menuUnarchive').style.display = vis === 'archived' ? 'flex' : 'none';
+            document.getElementById('menuUnlist').style.display = vis === 'unlisted' ? 'none' : 'flex';
+            document.getElementById('menuRelist').style.display = vis === 'unlisted' ? 'flex' : 'none';
+
+            // Position menu near the button
+            const rect = event.currentTarget.getBoundingClientRect();
+            menu.style.top = (rect.bottom + 6) + 'px';
+            menu.style.left = Math.min(rect.left, window.innerWidth - 220) + 'px';
+            menu.classList.add('show');
+        }
+
+        function closeActionMenu() {
+            document.getElementById('actionMenu').classList.remove('show');
+            _actionMenuSku = null;
+        }
+
+        function menuAction(action) {
+            const sku = _actionMenuSku;
+            closeActionMenu();
+            if (!sku) return;
+            const idx = inventory.findIndex(i => i.sku === sku);
+            if (idx === -1) return;
+
+            if (action === 'archive') {
+                inventory[idx].visibility = 'archived';
+                showNotification('📦 Product archived', 'success');
+            } else if (action === 'unarchive') {
+                inventory[idx].visibility = 'active';
+                showNotification('✅ Product restored to active', 'success');
+            } else if (action === 'unlist') {
+                inventory[idx].visibility = 'unlisted';
+                showNotification('🔒 Product unlisted from sales channels', 'success');
+            } else if (action === 'relist') {
+                inventory[idx].visibility = 'active';
+                showNotification('✅ Product relisted', 'success');
+            } else if (action === 'duplicate') {
+                const original = inventory[idx];
+                const newItem = { ...original, sku: original.sku + '-copy', name: original.name + ' (Copy)', visibility: 'active' };
+                inventory.push(newItem);
+                showNotification('📋 Product duplicated', 'success');
+            } else if (action === 'delete') {
+                if (!confirm(`Delete "${inventory[idx].name}"? This cannot be undone.`)) return;
+                inventory.splice(idx, 1);
+                showNotification('🗑️ Product deleted', 'success');
+            }
+
+            localStorage.setItem('crystalInventory', JSON.stringify(inventory));
+            updateDashboard();
+            renderInventory();
+            populatePricingItems();
+        }
+
+        // Close menu on outside click
+        document.addEventListener('click', function(e) {
+            const menu = document.getElementById('actionMenu');
+            if (menu && menu.classList.contains('show') && !menu.contains(e.target)) {
+                closeActionMenu();
+            }
+        });
+
+        // Populate Pricing Items
+        function populatePricingItems() {
+            const select = document.getElementById('pricingItem');
+            select.innerHTML = '<option value="">Choose an item...</option>' +
+                inventory.map(item => `<option value="${item.sku}">${item.name} (${item.sku})</option>`).join('');
+        }
+
+        // Update Pricing
+        function updatePricing() {
+            const sku = document.getElementById('pricingItem').value;
+            if (!sku) return;
+
+            const item = inventory.find(i => i.sku === sku);
+            if (!item) return;
+
+            document.getElementById('pricingCost').value = item.cost;
+            
+            const profitMargin = parseFloat(document.getElementById('profitSlider').value);
+            const strategy = document.getElementById('pricingStrategy').value;
+
+            let suggestedPrice = item.cost * (1 + profitMargin / 100);
+
+            // Strategy adjustments
+            if (strategy === 'premium') {
+                suggestedPrice *= 1.1;
+            } else if (strategy === 'clearance') {
+                suggestedPrice *= 0.9;
+            }
+
+            const profitPerUnit = suggestedPrice - item.cost;
+            const actualMargin = ((profitPerUnit / suggestedPrice) * 100).toFixed(1);
+
+            document.getElementById('suggestedPrice').textContent = `₹${suggestedPrice.toFixed(2)}`;
+            document.getElementById('profitPerUnit').textContent = `₹${profitPerUnit.toFixed(2)}`;
+            document.getElementById('calculatedMargin').textContent = actualMargin;
+
+            // Pricing signal
+            const signal = document.getElementById('pricingSignal');
+            if (suggestedPrice < item.sellingPrice * 0.9) {
+                signal.innerHTML = '<span class="badge badge-danger">Underpriced</span>';
+            } else if (suggestedPrice > item.sellingPrice * 1.1) {
+                signal.innerHTML = '<span class="badge badge-warning">Overpriced</span>';
+            } else {
+                signal.innerHTML = '<span class="badge badge-success">Optimal</span>';
+            }
+
+            // Insights
+            updatePricingInsights(item, suggestedPrice, strategy);
+        }
+
+        // Update Profit Margin
+        function updateProfitMargin() {
+            const value = document.getElementById('profitSlider').value;
+            document.getElementById('profitPercentage').textContent = value;
+            updatePricing();
+        }
+
+        // Update Pricing Insights
+        function updatePricingInsights(item, suggestedPrice, strategy) {
+            const demandLevel = item.totalOut > 10 ? 'High' : item.totalOut > 5 ? 'Medium' : 'Low';
+            const stockLevel = item.stock < 10 ? 'Low' : item.stock < 30 ? 'Medium' : 'High';
+
+            let insights = `
+                <div class="insight-item">
+                    <div class="insight-icon">📊</div>
+                    <div class="insight-content">
+                        <h4>Demand Analysis</h4>
+                        <p>This item has ${demandLevel.toLowerCase()} demand with ${item.totalOut || 0} units sold.</p>
+                    </div>
+                </div>
+                <div class="insight-item">
+                    <div class="insight-icon">📦</div>
+                    <div class="insight-content">
+                        <h4>Stock Status</h4>
+                        <p>${stockLevel} stock level with ${item.stock} units available.</p>
+                    </div>
+                </div>
+            `;
+
+            if (demandLevel === 'High' && stockLevel === 'Low') {
+                insights += `
+                    <div class="insight-item">
+                        <div class="insight-icon">💡</div>
+                        <div class="insight-content">
+                            <h4>Recommendation</h4>
+                            <p>High demand + low stock = Consider premium pricing and immediate restock.</p>
+                        </div>
+                    </div>
+                `;
+            }
+
+            document.getElementById('pricingInsights').innerHTML = insights;
+        }
+
+        // Apply Pricing
+        function applyPricing() {
+            const sku = document.getElementById('pricingItem').value;
+            if (!sku) {
+                showNotification('Please select an item', 'error');
+                return;
+            }
+
+            const item = inventory.find(i => i.sku === sku);
+            if (!item) return;
+
+            const newPrice = parseFloat(document.getElementById('suggestedPrice').textContent.replace('₹', '').replace(',', ''));
+            item.sellingPrice = newPrice;
+
+            localStorage.setItem('crystalInventory', JSON.stringify(inventory));
+            updateDashboard();
+            renderInventory();
+            showNotification('Price updated successfully!', 'success');
+        }
+
+        // Update Finance
+        function updateFinance() {
+            const totalRevenue = inventory.reduce((sum, item) => sum + (item.totalOut || 0) * item.sellingPrice, 0);
+            const totalCost = inventory.reduce((sum, item) => sum + (item.totalOut || 0) * item.cost, 0);
+            const netProfit = totalRevenue - totalCost;
+            const profitMargin = totalRevenue > 0 ? ((netProfit / totalRevenue) * 100).toFixed(1) : 0;
+
+            document.getElementById('financeTotalCost').textContent = `₹${totalCost.toLocaleString('en-IN')}`;
+            document.getElementById('financeTotalRevenue').textContent = `₹${totalRevenue.toLocaleString('en-IN')}`;
+            document.getElementById('financeNetProfit').textContent = `₹${netProfit.toLocaleString('en-IN')}`;
+            document.getElementById('financeProfitMargin').textContent = `${profitMargin}%`;
+
+            // Business result
+            const resultEl = document.getElementById('businessResult');
+            const amountEl = document.getElementById('businessResultAmount');
+            
+            if (netProfit >= 0) {
+                resultEl.textContent = 'PROFIT';
+                resultEl.className = 'profit-loss-value profit';
+                amountEl.textContent = `₹${netProfit.toLocaleString('en-IN')}`;
+            } else {
+                resultEl.textContent = 'LOSS';
+                resultEl.className = 'profit-loss-value loss';
+                amountEl.textContent = `₹${Math.abs(netProfit).toLocaleString('en-IN')}`;
+            }
+
+            // Update finance chart with sample data
+            financeChart.data.datasets[0].data = [totalRevenue * 0.7, totalRevenue * 0.8, totalRevenue * 0.9, totalRevenue * 0.95, totalRevenue, totalRevenue * 1.1];
+            financeChart.data.datasets[1].data = [totalCost * 0.7, totalCost * 0.8, totalCost * 0.9, totalCost * 0.95, totalCost, totalCost * 1.05];
+            financeChart.update();
+        }
+
+        // Update Analytics
+        function updateAnalytics() {
+            // Top items
+            const topItems = [...inventory]
+                .sort((a, b) => (b.totalOut || 0) - (a.totalOut || 0))
+                .slice(0, 3)
+                .map(item => item.name)
+                .join(', ');
+            
+            document.getElementById('topItems').textContent = topItems || 'No sales data yet';
+
+            // Low stock
+            const lowStock = inventory.filter(i => i.stock < 10);
+            document.getElementById('lowStockAlert').textContent = 
+                lowStock.length > 0 
+                    ? `${lowStock.length} items need restocking: ${lowStock.map(i => i.name).join(', ')}`
+                    : 'All items are well-stocked';
+
+            // Update movement chart
+            const fastMoving = inventory.filter(i => (i.totalOut || 0) > 5).slice(0, 5);
+            const slowMoving = inventory.filter(i => (i.totalOut || 0) <= 5).slice(0, 5);
+
+            movementChart.data.labels = [...new Set([...fastMoving.map(i => i.name), ...slowMoving.map(i => i.name)])];
+            movementChart.data.datasets[0].data = fastMoving.map(i => i.totalOut || 0);
+            movementChart.data.datasets[1].data = slowMoving.map(i => i.totalOut || 0);
+            movementChart.update();
+        }
+
+        // Drag and Drop (Import Center)
+        function setupDragDrop() {
+            const zone = document.getElementById('importZone');
+            if (!zone) return;
+            
+            ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+                zone.addEventListener(eventName, (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                }, false);
+            });
+
+            ['dragenter', 'dragover'].forEach(eventName => {
+                zone.addEventListener(eventName, () => {
+                    zone.classList.add('dragover');
+                }, false);
+            });
+
+            ['dragleave', 'drop'].forEach(eventName => {
+                zone.addEventListener(eventName, () => {
+                    zone.classList.remove('dragover');
+                }, false);
+            });
+
+            zone.addEventListener('drop', (e) => {
+                const files = e.dataTransfer.files;
+                if (files.length) handleMainImportFile(files[0]);
+            }, false);
+        }
+
+        // Handle Main Import (Import Center page)
+        function handleMainImport(event) {
+            const file = event.target.files[0];
+            if (file) handleMainImportFile(file);
+        }
+
+        function handleMainImportFile(file) {
+            const preview = document.getElementById('importPreview');
+            preview.innerHTML = `<p style="text-align:center; padding:1rem; color:var(--text-tertiary);">⏳ Reading file...</p>`;
+            
+            const reader = new FileReader();
+            const ext = file.name.split('.').pop().toLowerCase();
+
+            reader.onload = function(e) {
+                try {
+                    let rows = [];
+
+                    if (ext === 'csv') {
+                        const text = e.target.result;
+                        const lines = text.split(/\r?\n/).filter(l => l.trim());
+                        rows = lines.map(line => {
+                            const cols = [];
+                            let cur = '', inQ = false;
+                            for (let i = 0; i < line.length; i++) {
+                                if (line[i] === '"') { inQ = !inQ; }
+                                else if (line[i] === ',' && !inQ) { cols.push(cur.trim()); cur = ''; }
+                                else { cur += line[i]; }
+                            }
+                            cols.push(cur.trim());
+                            return cols;
+                        });
+                    } else {
+                        const data = new Uint8Array(e.target.result);
+                        const workbook = XLSX.read(data, { type: 'array' });
+                        const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+                        rows = XLSX.utils.sheet_to_json(firstSheet, { header: 1, defval: '' })
+                            .filter(r => r.some(c => c !== '' && c !== null));
+                    }
+
+                    if (rows.length < 2) {
+                        preview.innerHTML = `<p style="color:var(--danger); text-align:center; padding:1rem;">⚠️ File has no data rows.</p>`;
+                        return;
+                    }
+
+                    excelHeaders = rows[0].map(h => String(h).trim());
+                    excelData = rows.slice(1).filter(r => r.some(c => String(c).trim() !== ''));
+
+                    // Auto-import with smart mapping
+                    const autoMap = autoDetectMapping();
+                    const nameIdx = autoMap.name !== '' ? parseInt(autoMap.name) : null;
+
+                    if (nameIdx === null) {
+                        preview.innerHTML = `
+                            <div style="padding:1rem; text-align:center;">
+                                <p style="color:var(--warning); margin-bottom:1rem;">⚠️ Could not auto-detect column mapping.</p>
+                                <p style="color:var(--text-secondary); font-size:0.875rem;">Use <strong>+ Add Item → Import Excel</strong> for manual column mapping.</p>
+                            </div>`;
+                        return;
+                    }
+
+                    preview.innerHTML = `
+                        <div class="crystal-card" style="padding: var(--spacing-lg);">
+                            <div class="import-stats-bar" style="margin-bottom:var(--spacing-md);">
+                                <div class="import-stat">
+                                    <div class="import-stat-value">${excelData.length}</div>
+                                    <div class="import-stat-label">Rows Found</div>
+                                </div>
+                                <div class="import-stat">
+                                    <div class="import-stat-value">${excelHeaders.length}</div>
+                                    <div class="import-stat-label">Columns</div>
+                                </div>
+                            </div>
+                            <p style="color:var(--text-secondary); margin-bottom:var(--spacing-md); font-size:0.875rem;">
+                                Auto-detected: <strong>Name</strong> → ${excelHeaders[nameIdx]}
+                                ${autoMap.cost !== '' ? `| <strong>Cost</strong> → ${excelHeaders[parseInt(autoMap.cost)]}` : ''}
+                                ${autoMap.stock !== '' ? `| <strong>Stock</strong> → ${excelHeaders[parseInt(autoMap.stock)]}` : ''}
+                            </p>
+                            <div style="display:flex; gap:0.75rem;">
+                                <button class="btn btn-primary" onclick="runAutoImport()" style="flex:1;">✅ Import ${excelData.length} Items to Inventory</button>
+                                <button class="btn btn-ghost" onclick="document.getElementById('importPreview').innerHTML=''">Cancel</button>
+                            </div>
+                        </div>`;
+                } catch (err) {
+                    preview.innerHTML = `<p style="color:var(--danger); text-align:center; padding:1rem;">❌ Error: ${err.message}</p>`;
+                }
+            };
+
+            if (ext === 'csv') reader.readAsText(file);
+            else reader.readAsArrayBuffer(file);
+        }
+
+        function runAutoImport() {
+            const autoMap = autoDetectMapping();
+            const nameIdx = autoMap.name !== '' ? parseInt(autoMap.name) : null;
+            if (nameIdx === null) return;
+
+            const skuIdx = autoMap.sku !== '' ? parseInt(autoMap.sku) : null;
+            const catIdx = autoMap.category !== '' ? parseInt(autoMap.category) : null;
+            const costIdx = autoMap.cost !== '' ? parseInt(autoMap.cost) : null;
+            const priceIdx = autoMap.sellingPrice !== '' ? parseInt(autoMap.sellingPrice) : null;
+            const stockIdx = autoMap.stock !== '' ? parseInt(autoMap.stock) : null;
+
+            let added = 0, skipped = 0;
+
+            excelData.forEach((row, rowIdx) => {
+                const name = row[nameIdx] ? String(row[nameIdx]).trim() : '';
+                if (!name) { skipped++; return; }
+
+                const rawSku = skuIdx !== null ? String(row[skuIdx] || '').trim() : '';
+                const sku = rawSku || `IMP-${Date.now()}-${rowIdx}`;
+
+                if (rawSku && inventory.find(i => i.sku === sku)) { skipped++; return; }
+
+                const cost = costIdx !== null ? parseFloat(row[costIdx]) || 0 : 0;
+                const sellingPrice = priceIdx !== null ? parseFloat(row[priceIdx]) || 0 : cost;
+                const stock = stockIdx !== null ? parseInt(row[stockIdx]) || 0 : 0;
+                const category = catIdx !== null ? String(row[catIdx] || '').trim() || 'Other' : 'Other';
+
+                inventory.push({ name, sku, category, cost, sellingPrice, stock, totalIn: stock, totalOut: 0, dateAdded: new Date().toISOString(), image: null, importedFrom: 'excel' });
+                added++;
+            });
+
+            localStorage.setItem('crystalInventory', JSON.stringify(inventory));
+
+            importHistory.unshift({ file: 'Import Center', type: 'XLSX/CSV', records: added, date: new Date().toISOString(), status: 'Success' });
+            localStorage.setItem('crystalImports', JSON.stringify(importHistory));
+
+            updateDashboard();
+            renderInventory();
+            populatePricingItems();
+            updateImportHistory();
+            document.getElementById('importPreview').innerHTML = '';
+            excelData = []; excelHeaders = [];
+            switchModule('inventory');
+            showNotification(`✅ Imported ${added} items! ${skipped > 0 ? `(${skipped} skipped)` : ''}`, 'success');
+        }
+
+        // Update Import History
+        function updateImportHistory() {
+            const tbody = document.getElementById('importHistoryBody');
+            
+            if (importHistory.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" style="text-align: center; padding: 2rem; color: var(--text-tertiary);">No imports yet</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = importHistory.map(imp => `
+                <tr>
+                    <td>${imp.file}</td>
+                    <td>${imp.type}</td>
+                    <td>${imp.records}</td>
+                    <td>${new Date(imp.date).toLocaleString()}</td>
+                    <td><span class="badge badge-success">Success</span></td>
+                </tr>
+            `).join('');
+        }
+
+        // Theme Toggle
+        function toggleTheme() {
+            const currentTheme = document.documentElement.getAttribute('data-theme');
+            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            document.documentElement.setAttribute('data-theme', newTheme);
+            document.getElementById('themeToggle').textContent = newTheme === 'dark' ? '🌙' : '☀️';
+            localStorage.setItem('crystalTheme', newTheme);
+        }
+
+        // Modal Functions
+        function openModal(modalType) {
+            if (modalType === 'addItem') {
+                document.getElementById('addItemModal').classList.add('active');
+            }
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+        }
+
+        // Notification
+        function showNotification(message, type = 'success') {
+            const notification = document.getElementById('notification');
+            const title = document.getElementById('notificationTitle');
+            const msg = document.getElementById('notificationMessage');
+
+            title.textContent = type === 'success' ? 'Success' : 'Error';
+            msg.textContent = message;
+            notification.className = `notification ${type}`;
+
+            notification.classList.add('show');
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 3000);
+        }
+
+        // Load saved theme
+        const savedTheme = localStorage.getItem('crystalTheme');
+        if (savedTheme) {
+            document.documentElement.setAttribute('data-theme', savedTheme);
+            document.getElementById('themeToggle').textContent = savedTheme === 'dark' ? '🌙' : '☀️';
+        }
+
+        // =============================================
+        //  IMAGE UPLOAD FEATURE
+        // =============================================
+
+        function handleItemImageUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            if (file.size > 5 * 1024 * 1024) {
+                showNotification('Image too large! Max 5MB.', 'error');
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                currentItemImage = e.target.result;
+                const preview = document.getElementById('itemImagePreview');
+                const placeholder = document.getElementById('imgPlaceholder');
+                const removeBtn = document.getElementById('imgRemoveBtn');
+                const area = document.getElementById('imageUploadArea');
+
+                preview.src = currentItemImage;
+                preview.style.display = 'block';
+                placeholder.style.display = 'none';
+                removeBtn.style.display = 'flex';
+                area.classList.add('has-image');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function removeItemImage(event) {
+            if (event) event.stopPropagation();
+            currentItemImage = null;
+            const preview = document.getElementById('itemImagePreview');
+            const placeholder = document.getElementById('imgPlaceholder');
+            const removeBtn = document.getElementById('imgRemoveBtn');
+            const area = document.getElementById('imageUploadArea');
+            const input = document.getElementById('itemImageInput');
+
+            preview.src = '';
+            preview.style.display = 'none';
+            placeholder.style.display = 'block';
+            removeBtn.style.display = 'none';
+            area.classList.remove('has-image');
+            input.value = '';
+        }
+
+        // =============================================
+        //  MODAL TAB SWITCHING
+        // =============================================
+        function switchAddTab(tabName, el) {
+            document.querySelectorAll('.modal-tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.modal-tab-content').forEach(c => c.classList.remove('active'));
+
+            document.getElementById('tab-' + tabName).classList.add('active');
+            if (el) el.classList.add('active');
+        }
+
+        // =============================================
+        //  EXCEL / CSV IMPORT FEATURE
+        // =============================================
+        let excelData = [];
+        let excelHeaders = [];
+
+        // Excel drop zone drag events
+        window.addEventListener('load', function() {
+            const zone = document.getElementById('excelDropZone');
+            if (!zone) return;
+            ['dragenter','dragover','dragleave','drop'].forEach(e => zone.addEventListener(e, ev => { ev.preventDefault(); ev.stopPropagation(); }));
+            ['dragenter','dragover'].forEach(e => zone.addEventListener(e, () => zone.classList.add('dragover')));
+            ['dragleave','drop'].forEach(e => zone.addEventListener(e, () => zone.classList.remove('dragover')));
+            zone.addEventListener('drop', ev => {
+                const files = ev.dataTransfer.files;
+                if (files.length) processExcelFile(files[0]);
+            });
+        });
+
+        function handleExcelUpload(event) {
+            const file = event.target.files[0];
+            if (file) processExcelFile(file);
+        }
+
+        function processExcelFile(file) {
+            const reader = new FileReader();
+            const ext = file.name.split('.').pop().toLowerCase();
+
+            reader.onload = function(e) {
+                try {
+                    let rows = [];
+
+                    if (ext === 'csv') {
+                        // Parse CSV manually
+                        const text = e.target.result;
+                        const lines = text.split(/\r?\n/).filter(l => l.trim());
+                        rows = lines.map(line => {
+                            const cols = [];
+                            let cur = '', inQ = false;
+                            for (let i = 0; i < line.length; i++) {
+                                if (line[i] === '"') { inQ = !inQ; }
+                                else if (line[i] === ',' && !inQ) { cols.push(cur.trim()); cur = ''; }
+                                else { cur += line[i]; }
+                            }
+                            cols.push(cur.trim());
+                            return cols;
+                        });
+                    } else {
+                        // Parse Excel with SheetJS
+                        const data = new Uint8Array(e.target.result);
+                        const workbook = XLSX.read(data, { type: 'array' });
+                        const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+                        const jsonData = XLSX.utils.sheet_to_json(firstSheet, { header: 1, defval: '' });
+                        rows = jsonData.filter(r => r.some(c => c !== '' && c !== null && c !== undefined));
+                    }
+
+                    if (rows.length < 2) {
+                        showNotification('File has no data rows!', 'error');
+                        return;
+                    }
+
+                    excelHeaders = rows[0].map(h => String(h).trim());
+                    excelData = rows.slice(1).filter(r => r.some(c => String(c).trim() !== ''));
+
+                    renderExcelPreview(file.name);
+                } catch (err) {
+                    showNotification('Error reading file: ' + err.message, 'error');
+                }
+            };
+
+            if (ext === 'csv') {
+                reader.readAsText(file);
+            } else {
+                reader.readAsArrayBuffer(file);
+            }
+        }
+
+        function autoDetectMapping() {
+            const map = { name: '', sku: '', category: '', cost: '', sellingPrice: '', stock: '' };
+            const patterns = {
+                name: /name|item|product|title|description/i,
+                sku: /sku|code|id|barcode|part/i,
+                category: /category|cat|type|group|dept/i,
+                cost: /cost|purchase|buy|cp|cost.price/i,
+                sellingPrice: /sell|price|sp|mrp|rate|selling/i,
+                stock: /stock|qty|quantity|pieces|units|pcs|left|available/i
+            };
+
+            excelHeaders.forEach((h, idx) => {
+                for (const [field, regex] of Object.entries(patterns)) {
+                    if (regex.test(h) && !map[field]) {
+                        map[field] = String(idx);
+                    }
+                }
+            });
+            return map;
+        }
+
+        function renderExcelPreview(fileName) {
+            const previewArea = document.getElementById('excelPreviewArea');
+            previewArea.style.display = 'block';
+
+            // Stats
+            const statsBar = document.getElementById('excelStatsBar');
+            statsBar.innerHTML = `
+                <div class="import-stat">
+                    <div class="import-stat-value">${excelData.length}</div>
+                    <div class="import-stat-label">Rows Found</div>
+                </div>
+                <div class="import-stat">
+                    <div class="import-stat-value">${excelHeaders.length}</div>
+                    <div class="import-stat-label">Columns</div>
+                </div>
+                <div class="import-stat">
+                    <div class="import-stat-value" style="font-size:1rem; -webkit-text-fill-color: var(--text-secondary);">${fileName}</div>
+                    <div class="import-stat-label">File</div>
+                </div>
+            `;
+
+            // Column mapping
+            const autoMap = autoDetectMapping();
+            const fields = [
+                { key: 'name', label: '📝 Item Name', required: true },
+                { key: 'sku', label: '🔑 SKU', required: false },
+                { key: 'category', label: '📂 Category', required: false },
+                { key: 'cost', label: '💸 Cost Price', required: false },
+                { key: 'sellingPrice', label: '💰 Selling Price', required: false },
+                { key: 'stock', label: '📦 Stock (Pieces)', required: false }
+            ];
+
+            const mappingGrid = document.getElementById('columnMappingGrid');
+            mappingGrid.innerHTML = fields.map(f => `
+                <div class="mapping-row">
+                    <span class="mapping-label">${f.label}${f.required ? ' *' : ''}</span>
+                    <select class="mapping-select" id="map_${f.key}">
+                        <option value="">-- Skip --</option>
+                        ${excelHeaders.map((h, i) => `<option value="${i}" ${autoMap[f.key] === String(i) ? 'selected' : ''}>${h || `Column ${i+1}`}</option>`).join('')}
+                    </select>
+                </div>
+            `).join('');
+
+            // Preview table
+            const previewTable = document.getElementById('excelPreviewTable');
+            const previewRows = excelData.slice(0, 5);
+            previewTable.innerHTML = `
+                <thead>
+                    <tr>${excelHeaders.map(h => `<th>${h || '—'}</th>`).join('')}</tr>
+                </thead>
+                <tbody>
+                    ${previewRows.map(row => `
+                        <tr>${excelHeaders.map((_, i) => `<td>${row[i] !== undefined ? row[i] : ''}</td>`).join('')}</tr>
+                    `).join('')}
+                </tbody>
+            `;
+        }
+
+        function confirmExcelImport() {
+            const getMap = key => {
+                const el = document.getElementById('map_' + key);
+                return el && el.value !== '' ? parseInt(el.value) : null;
+            };
+
+            const nameIdx = getMap('name');
+            if (nameIdx === null) {
+                showNotification('Please map the "Item Name" column!', 'error');
+                return;
+            }
+
+            const skuIdx = getMap('sku');
+            const catIdx = getMap('category');
+            const costIdx = getMap('cost');
+            const priceIdx = getMap('sellingPrice');
+            const stockIdx = getMap('stock');
+
+            let added = 0, skipped = 0;
+
+            excelData.forEach((row, rowIdx) => {
+                const name = row[nameIdx] ? String(row[nameIdx]).trim() : '';
+                if (!name) { skipped++; return; }
+
+                const rawSku = skuIdx !== null ? String(row[skuIdx] || '').trim() : '';
+                const sku = rawSku || `EXCEL-${Date.now()}-${rowIdx}`;
+
+                // Skip if SKU already exists
+                if (inventory.find(i => i.sku === sku && rawSku)) { skipped++; return; }
+
+                const cost = costIdx !== null ? parseFloat(row[costIdx]) || 0 : 0;
+                const sellingPrice = priceIdx !== null ? parseFloat(row[priceIdx]) || 0 : cost;
+                const stock = stockIdx !== null ? parseInt(row[stockIdx]) || 0 : 0;
+                const category = catIdx !== null ? String(row[catIdx] || '').trim() || 'Other' : 'Other';
+
+                inventory.push({
+                    name,
+                    sku,
+                    category,
+                    cost,
+                    sellingPrice,
+                    stock,
+                    totalIn: stock,
+                    totalOut: 0,
+                    dateAdded: new Date().toISOString(),
+                    image: null,
+                    importedFrom: 'excel'
+                });
+                added++;
+            });
+
+            localStorage.setItem('crystalInventory', JSON.stringify(inventory));
+
+            // Log to import history
+            importHistory.unshift({
+                file: 'Excel Import',
+                type: 'XLSX/CSV',
+                records: added,
+                date: new Date().toISOString(),
+                status: 'Success'
+            });
+            localStorage.setItem('crystalImports', JSON.stringify(importHistory));
+            updateImportHistory();
+
+            updateDashboard();
+            renderInventory();
+            populatePricingItems();
+            closeModal('addItemModal');
+            resetExcelUpload();
+            switchModule('inventory');
+
+            showNotification(`✅ Imported ${added} items! (${skipped} skipped)`, 'success');
+        }
+
+        function resetExcelUpload() {
+            excelData = [];
+            excelHeaders = [];
+            document.getElementById('excelPreviewArea').style.display = 'none';
+            document.getElementById('excelFileInput').value = '';
+        }
+
+        // =============================================
+        //  EDIT ITEM MODAL
+        // =============================================
+        let editItemImage = null;   // holds base64 or null during edit session
+
+        function openEditModal(sku) {
+            const item = inventory.find(i => i.sku === sku);
+            if (!item) return;
+
+            // Store original SKU (for lookup on save)
+            document.getElementById('editItemOriginalSku').value = sku;
+
+            // Populate fields
+            document.getElementById('editItemName').value = item.name;
+            document.getElementById('editItemSku').value = item.sku;
+            document.getElementById('editItemCategory').value = item.category;
+            document.getElementById('editItemCost').value = item.cost;
+            document.getElementById('editItemPrice').value = item.sellingPrice;
+            document.getElementById('editItemStock').value = item.stock;
+
+            // Image
+            editItemImage = item.image || null;
+            const preview = document.getElementById('editItemImagePreview');
+            const placeholder = document.getElementById('editImgPlaceholder');
+            const removeBtn = document.getElementById('editImgRemoveBtn');
+            const area = document.getElementById('editImageUploadArea');
+
+            if (editItemImage) {
+                preview.src = editItemImage;
+                preview.style.display = 'block';
+                placeholder.style.display = 'none';
+                removeBtn.style.display = 'flex';
+                area.classList.add('has-image');
+            } else {
+                preview.src = '';
+                preview.style.display = 'none';
+                placeholder.style.display = 'block';
+                removeBtn.style.display = 'none';
+                area.classList.remove('has-image');
+            }
+
+            // Update live preview
+            refreshEditPreview();
+
+            document.getElementById('editItemModal').classList.add('active');
+        }
+
+        function handleEditImageUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            if (file.size > 5 * 1024 * 1024) { showNotification('Image too large! Max 5MB.', 'error'); return; }
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                editItemImage = e.target.result;
+                const preview = document.getElementById('editItemImagePreview');
+                const placeholder = document.getElementById('editImgPlaceholder');
+                const removeBtn = document.getElementById('editImgRemoveBtn');
+                const area = document.getElementById('editImageUploadArea');
+
+                preview.src = editItemImage;
+                preview.style.display = 'block';
+                placeholder.style.display = 'none';
+                removeBtn.style.display = 'flex';
+                area.classList.add('has-image');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function removeEditImage(event) {
+            if (event) event.stopPropagation();
+            editItemImage = null;
+            document.getElementById('editItemImagePreview').style.display = 'none';
+            document.getElementById('editItemImagePreview').src = '';
+            document.getElementById('editImgPlaceholder').style.display = 'block';
+            document.getElementById('editImgRemoveBtn').style.display = 'none';
+            document.getElementById('editImageUploadArea').classList.remove('has-image');
+            document.getElementById('editItemImageInput').value = '';
+        }
+
+        // +/- stock buttons in edit modal
+        function adjustEditStock(delta) {
+            const input = document.getElementById('editItemStock');
+            const current = parseInt(input.value) || 0;
+            const newVal = Math.max(0, current + delta);
+            input.value = newVal;
+            refreshEditPreview();
+        }
+
+        // Live preview whenever any of the three key fields change
+        function refreshEditPreview() {
+            const cost = parseFloat(document.getElementById('editItemCost').value) || 0;
+            const price = parseFloat(document.getElementById('editItemPrice').value) || 0;
+            const stock = parseInt(document.getElementById('editItemStock').value) || 0;
+
+            const stockValue = stock * cost;
+            const profit = price - cost;
+            const margin = price > 0 ? ((profit / price) * 100).toFixed(1) : 0;
+
+            document.getElementById('editStockValuePreview').textContent = '₹' + stockValue.toLocaleString('en-IN');
+            document.getElementById('editProfitPreview').textContent = '₹' + profit.toLocaleString('en-IN');
+            document.getElementById('editMarginPreview').textContent = margin + '%';
+        }
+
+        // Attach live listeners when DOM is ready
+        window.addEventListener('load', function() {
+            ['editItemCost', 'editItemPrice', 'editItemStock'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.addEventListener('input', refreshEditPreview);
+            });
+        });
+
+        function saveEditedItem(event) {
+            event.preventDefault();
+
+            const originalSku = document.getElementById('editItemOriginalSku').value;
+            const idx = inventory.findIndex(i => i.sku === originalSku);
+            if (idx === -1) { showNotification('Item not found!', 'error'); return; }
+
+            const newSku = document.getElementById('editItemSku').value.trim();
+            // Check SKU collision (ignore self)
+            if (newSku !== originalSku && inventory.find(i => i.sku === newSku)) {
+                showNotification('SKU already exists!', 'error');
+                return;
+            }
+
+            const newStock = parseInt(document.getElementById('editItemStock').value) || 0;
+            const oldStock = inventory[idx].stock;
+            const stockDiff = newStock - oldStock;
+
+            // Update item in place
+            inventory[idx] = {
+                ...inventory[idx],
+                name:         document.getElementById('editItemName').value.trim(),
+                sku:          newSku,
+                category:     document.getElementById('editItemCategory').value,
+                cost:         parseFloat(document.getElementById('editItemCost').value) || 0,
+                sellingPrice: parseFloat(document.getElementById('editItemPrice').value) || 0,
+                stock:        newStock,
+                totalIn:      inventory[idx].totalIn + Math.max(0, stockDiff),
+                totalOut:     inventory[idx].totalOut + Math.max(0, -stockDiff),
+                image:        editItemImage,
+            };
+
+            // Update selectedSkus if SKU changed
+            if (newSku !== originalSku) {
+                if (selectedSkus.has(originalSku)) {
+                    selectedSkus.delete(originalSku);
+                    selectedSkus.add(newSku);
+                }
+            }
+
+            localStorage.setItem('crystalInventory', JSON.stringify(inventory));
+            closeModal('editItemModal');
+            updateDashboard();
+            renderInventory();
+            populatePricingItems();
+            
+            // Pulse highlight the edited row
+            setTimeout(() => {
+                const row = document.querySelector(`tr[data-sku="${newSku}"]`);
+                if (row) {
+                    row.classList.add('editing');
+                    row.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    setTimeout(() => row.classList.remove('editing'), 1200);
+                    flashTableSuccess();
+                }
+            }, 100);
+
+            showNotification('✅ Item updated!', 'success');
+        }
+    </script>
+
+    <!-- Edit Item Modal -->
+    <div class="modal" id="editItemModal">
+        <div class="modal-content" style="max-width:620px;">
+            <div class="modal-header">
+                <h2 class="modal-title">✏️ Edit Item</h2>
+                <button class="close-btn" onclick="closeModal('editItemModal')">✕</button>
+            </div>
+
+            <form id="editItemForm" onsubmit="saveEditedItem(event)">
+                <input type="hidden" id="editItemOriginalSku">
+
+                <!-- Image -->
+                <div class="form-group">
+                    <label class="form-label">Product Image</label>
+                    <div class="image-upload-area" id="editImageUploadArea" onclick="document.getElementById('editItemImageInput').click()">
+                        <div class="upload-placeholder" id="editImgPlaceholder">
+                            <span class="upload-icon">🖼️</span>
+                            <div class="upload-text">Click to change image<br><small>JPG, PNG, WEBP — max 5MB</small></div>
+                        </div>
+                        <img id="editItemImagePreview" class="item-image-preview" style="display:none;" alt="Product preview">
+                        <button type="button" class="image-remove-btn" id="editImgRemoveBtn" style="display:none;" onclick="removeEditImage(event)">✕</button>
+                    </div>
+                    <input type="file" id="editItemImageInput" accept="image/*" style="display:none;" onchange="handleEditImageUpload(event)">
+                </div>
+
+                <div class="crystal-grid" style="grid-template-columns:1fr 1fr;">
+                    <div class="form-group">
+                        <label class="form-label">Item Name</label>
+                        <input type="text" class="form-input" id="editItemName" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">SKU</label>
+                        <input type="text" class="form-input" id="editItemSku" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Category</label>
+                    <select class="form-select" id="editItemCategory" required>
+                        <option value="Electronics">Electronics</option>
+                        <option value="Jewelry">Jewelry</option>
+                        <option value="Clothing">Clothing</option>
+                        <option value="Accessories">Accessories</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+
+                <div class="crystal-grid" style="grid-template-columns:1fr 1fr;">
+                    <div class="form-group">
+                        <label class="form-label">Cost Price (₹)</label>
+                        <input type="number" class="form-input" id="editItemCost" step="0.01" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Selling Price (₹)</label>
+                        <input type="number" class="form-input" id="editItemPrice" step="0.01" required>
+                    </div>
+                </div>
+
+                <!-- Stock editor with +/- controls -->
+                <div class="form-group">
+                    <label class="form-label">Stock Count (Pieces)</label>
+                    <div class="stock-editor">
+                        <button type="button" class="stock-btn stock-btn-minus" onclick="adjustEditStock(-1)">−</button>
+                        <input type="number" class="form-input stock-input" id="editItemStock" min="0" required>
+                        <button type="button" class="stock-btn stock-btn-plus" onclick="adjustEditStock(1)">+</button>
+                    </div>
+                    <div class="stock-quick-btns">
+                        <button type="button" class="stock-quick" onclick="adjustEditStock(-5)">−5</button>
+                        <button type="button" class="stock-quick" onclick="adjustEditStock(-10)">−10</button>
+                        <button type="button" class="stock-quick" onclick="adjustEditStock(5)">+5</button>
+                        <button type="button" class="stock-quick" onclick="adjustEditStock(10)">+10</button>
+                    </div>
+                </div>
+
+                <!-- Live preview of stock value -->
+                <div class="edit-value-preview" id="editValuePreview">
+                    <div class="edit-value-item">
+                        <span class="edit-value-label">Stock Value</span>
+                        <span class="edit-value-num" id="editStockValuePreview">₹0</span>
+                    </div>
+                    <div class="edit-value-item">
+                        <span class="edit-value-label">Profit / unit</span>
+                        <span class="edit-value-num" id="editProfitPreview">₹0</span>
+                    </div>
+                    <div class="edit-value-item">
+                        <span class="edit-value-label">Margin</span>
+                        <span class="edit-value-num" id="editMarginPreview">0%</span>
+                    </div>
+                </div>
+
+                <div style="display:flex; gap:var(--spacing-sm); margin-top:var(--spacing-lg);">
+                    <button type="submit" class="btn btn-primary" style="flex:1;">💾 Save Changes</button>
+                    <button type="button" class="btn btn-ghost" onclick="closeModal('editItemModal')">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    <!-- Action Context Menu -->
+    <div class="action-menu" id="actionMenu">
+        <div class="action-menu-header">Product Actions</div>
+        <button class="action-menu-item" onclick="menuAction('duplicate')">📋 Duplicate product</button>
+        <div class="action-menu-divider"></div>
+        <button class="action-menu-item warn" id="menuArchive" onclick="menuAction('archive')">📦 Archive product</button>
+        <button class="action-menu-item" id="menuUnarchive" style="display:none;" onclick="menuAction('unarchive')">🔄 Unarchive product</button>
+        <button class="action-menu-item warn" id="menuUnlist" onclick="menuAction('unlist')">🔒 Unlist from sales channels</button>
+        <button class="action-menu-item" id="menuRelist" style="display:none;" onclick="menuAction('relist')">✅ Relist product</button>
+        <div class="action-menu-divider"></div>
+        <button class="action-menu-item danger" onclick="menuAction('delete')">🗑️ Delete product</button>
+    </div>
+
+</body>
+</html>
